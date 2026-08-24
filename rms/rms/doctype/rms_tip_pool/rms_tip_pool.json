@@ -1,0 +1,187 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-08-04 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "outlet",
+  "from_datetime",
+  "to_datetime",
+  "cb_tip_1",
+  "status",
+  "distribution_method",
+  "collected_tips",
+  "sb_tip_entries",
+  "entries",
+  "sb_tip_totals",
+  "total_distributed",
+  "company"
+ ],
+ "fields": [
+  {
+   "default": "RMS-TIP-.YYYY.-",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "RMS-TIP-.YYYY.-",
+   "print_hide": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "outlet",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Outlet",
+   "options": "RMS Restaurant Outlet",
+   "reqd": 1
+  },
+  {
+   "fieldname": "from_datetime",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "to_datetime",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "To",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_tip_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nDistributed\nCancelled",
+   "read_only": 1
+  },
+  {
+   "default": "Hours Worked",
+   "fieldname": "distribution_method",
+   "fieldtype": "Select",
+   "label": "Distribution Method",
+   "options": "Hours Worked\nEqual Split\nRole Points",
+   "reqd": 1
+  },
+  {
+   "description": "Summed from settled orders in the window; recalculated on save.",
+   "fieldname": "collected_tips",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Tips Collected",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_tip_entries",
+   "fieldtype": "Section Break",
+   "label": "Distribution"
+  },
+  {
+   "fieldname": "entries",
+   "fieldtype": "Table",
+   "label": "Entries",
+   "options": "RMS Tip Pool Entry"
+  },
+  {
+   "fieldname": "sb_tip_totals",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "total_distributed",
+   "fieldtype": "Currency",
+   "label": "Total Distributed",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "outlet.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-08-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "RMS",
+ "name": "RMS Tip Pool",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Cashier",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Waiter",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Kitchen Staff",
+   "share": 1
+  }
+ ],
+ "search_fields": "outlet,status",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

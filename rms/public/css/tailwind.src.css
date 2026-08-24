@@ -1,0 +1,6 @@
+/* Compiled to rms/public/css/rms_tailwind.css by `yarn tailwind`. That output is
+   committed and loaded through hooks.py — see tailwind.config.js for why this is
+   built ahead of time rather than served from a CDN. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

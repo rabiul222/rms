@@ -1,0 +1,222 @@
+{
+ "actions": [],
+ "creation": "2026-08-04 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "item_name",
+  "qty",
+  "uom",
+  "rate",
+  "amount",
+  "modifier_amount",
+  "net_amount",
+  "sb_item_kitchen",
+  "course",
+  "kds_status",
+  "kds_station",
+  "cb_item_1",
+  "seat_number",
+  "awaiting_approval",
+  "is_fired",
+  "fired_at",
+  "sb_item_notes",
+  "special_instructions",
+  "void_reason",
+  "is_voided",
+  "split_to_order",
+  "add_batch"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fetch_from": "item_code.item_name",
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Item Name",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "columns": 1,
+   "default": "1",
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "item_code.stock_uom",
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Rate",
+   "reqd": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "columns": 1,
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Sum of modifier lines attached to this row.",
+   "fieldname": "modifier_amount",
+   "fieldtype": "Currency",
+   "label": "Modifier Amount",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "net_amount",
+   "fieldtype": "Currency",
+   "label": "Net Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_item_kitchen",
+   "fieldtype": "Section Break"
+  },
+  {
+   "columns": 1,
+   "default": "Main Course",
+   "fieldname": "course",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Course",
+   "options": "Appetizer\nMain Course\nDessert\nBeverage\nHeld"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Queued",
+   "fieldname": "kds_status",
+   "fieldtype": "Select",
+   "label": "KDS Status",
+   "options": "Queued\nPreparing\nReady\nServed",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "kds_station",
+   "fieldtype": "Link",
+   "label": "KDS Station",
+   "options": "RMS KDS Station",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_item_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Used for seat-based bill splitting.",
+   "fieldname": "seat_number",
+   "fieldtype": "Int",
+   "label": "Seat Number"
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "A round a guest added from their phone to a bill that was already accepted. The line is on the order and priced, but `fire_kitchen_tickets` skips it until a member of staff approves it \u2014 so the approval gate covers the whole meal, not only the first round.",
+   "fieldname": "awaiting_approval",
+   "fieldtype": "Check",
+   "label": "Awaiting Approval",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "is_fired",
+   "fieldtype": "Check",
+   "label": "Fired To Kitchen",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "fired_at",
+   "fieldtype": "Datetime",
+   "label": "Fired At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_item_notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "special_instructions",
+   "fieldtype": "Small Text",
+   "label": "Special Instructions"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "void_reason",
+   "fieldtype": "Small Text",
+   "label": "Void Reason"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "is_voided",
+   "fieldtype": "Check",
+   "label": "Is Voided",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Set when this whole line moved to a split sibling order. The row stays for audit and for the KDS tickets that point at it, but carries no money.",
+   "fieldname": "split_to_order",
+   "fieldtype": "Link",
+   "label": "Split To Order",
+   "no_copy": 1,
+   "options": "RMS Order",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Which round this line arrived on. Client-supplied, so a double-tapped Send to Kitchen cannot add the same round twice.",
+   "fieldname": "add_batch",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Add Batch",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-08-08 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "RMS",
+ "name": "RMS Order Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "quick_entry": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

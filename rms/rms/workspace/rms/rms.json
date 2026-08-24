@@ -1,0 +1,386 @@
+{
+ "app": "rms",
+ "charts": [],
+ "content": "[{\"id\": \"rms_hdr_ops\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Restaurant Operations</b></span>\", \"col\": 12}}, {\"id\": \"rms_sc\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Open Orders\", \"col\": 3}}, {\"id\": \"rms_sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Open Shifts\", \"col\": 3}}, {\"id\": \"rms_sc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Live Kitchen\", \"col\": 3}}, {\"id\": \"rms_sc4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tables\", \"col\": 3}}, {\"id\": \"rms_hdr_all\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>All Documents</b></span>\", \"col\": 12}}, {\"id\": \"rms_card1\", \"type\": \"card\", \"data\": {\"card_name\": \"Operations\", \"col\": 4}}, {\"id\": \"rms_card2\", \"type\": \"card\", \"data\": {\"card_name\": \"Floor & Tables\", \"col\": 4}}, {\"id\": \"rms_card3\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}, {\"id\": \"rms_card4\", \"type\": \"card\", \"data\": {\"card_name\": \"Menu\", \"col\": 4}}, {\"id\": \"rms_card5\", \"type\": \"card\", \"data\": {\"card_name\": \"Costing\", \"col\": 4}}, {\"id\": \"rms_card6\", \"type\": \"card\", \"data\": {\"card_name\": \"Front of House\", \"col\": 4}}, {\"id\": \"rms_card7\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"rms_card8\", \"type\": \"card\", \"data\": {\"card_name\": \"Staff\", \"col\": 4}}]",
+ "creation": "2026-08-04 10:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "retail",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "RMS",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Operations",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RMS Order",
+   "link_count": 0,
+   "link_to": "RMS Order",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RMS POS Shift Session",
+   "link_count": 0,
+   "link_to": "RMS POS Shift Session",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RMS KDS Ticket",
+   "link_count": 0,
+   "link_to": "RMS KDS Ticket",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Floor & Tables",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RMS Floor Area",
+   "link_count": 0,
+   "link_to": "RMS Floor Area",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RMS Dining Table",
+   "link_count": 0,
+   "link_to": "RMS Dining Table",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Front of House",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RMS Reservation",
+   "link_count": 0,
+   "link_to": "RMS Reservation",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RMS Waitlist",
+   "link_count": 0,
+   "link_to": "RMS Waitlist",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RMS Restaurant Outlet",
+   "link_count": 0,
+   "link_to": "RMS Restaurant Outlet",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RMS KDS Station",
+   "link_count": 0,
+   "link_to": "RMS KDS Station",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "POS Profile",
+   "link_count": 0,
+   "link_to": "POS Profile",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Staff",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RMS Staff Shift",
+   "link_count": 0,
+   "link_to": "RMS Staff Shift",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RMS Tip Pool",
+   "link_count": 0,
+   "link_to": "RMS Tip Pool",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Costing",
+   "link_count": 1,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "RMS Recipe",
+   "link_count": 0,
+   "link_to": "RMS Recipe",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Menu",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Item",
+   "link_count": 0,
+   "link_to": "Item",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Item Group",
+   "link_count": 0,
+   "link_to": "Item Group",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Item Price",
+   "link_count": 0,
+   "link_to": "Item Price",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 6,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "RMS Reorder Suggestions",
+   "link_count": 0,
+   "link_to": "RMS Reorder Suggestions",
+   "link_type": "Report",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "RMS Order",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "RMS Daily Sales Summary",
+   "link_count": 0,
+   "link_to": "RMS Daily Sales Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "RMS Order",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "RMS Menu Engineering",
+   "link_count": 0,
+   "link_to": "RMS Menu Engineering",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "RMS Order",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "RMS Void and Discount Audit",
+   "link_count": 0,
+   "link_to": "RMS Void and Discount Audit",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "RMS Order",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "RMS Stock Variance",
+   "link_count": 0,
+   "link_to": "RMS Stock Variance",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "RMS QR Orders",
+   "link_count": 0,
+   "link_to": "RMS QR Orders",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-08-08 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "RMS",
+ "name": "RMS",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 90.0,
+ "shortcuts": [
+  {
+   "color": "Orange",
+   "label": "Open Orders",
+   "link_to": "RMS Order",
+   "stats_filter": "{\"status\": [\"not in\", [\"Paid\", \"Cancelled\"]]}",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "label": "Open Shifts",
+   "link_to": "RMS POS Shift Session",
+   "stats_filter": "{\"status\": \"Open\"}",
+   "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "label": "Live Kitchen",
+   "link_to": "RMS KDS Ticket",
+   "stats_filter": "{\"status\": [\"in\", [\"Queued\", \"Preparing\", \"Ready\"]]}",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "label": "Tables",
+   "link_to": "RMS Dining Table",
+   "type": "DocType"
+  },
+  {
+   "color": "Purple",
+   "label": "Today's Bookings",
+   "link_to": "RMS Reservation",
+   "stats_filter": "{\"status\": [\"in\", [\"Confirmed\", \"Seated\"]]}",
+   "type": "DocType"
+  },
+  {
+   "color": "Cyan",
+   "label": "On Duty",
+   "link_to": "RMS Staff Shift",
+   "stats_filter": "{\"status\": \"Clocked In\"}",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "Report",
+   "label": "Reorder Now",
+   "link_to": "RMS Reorder Suggestions",
+   "type": "Report"
+  }
+ ],
+ "title": "RMS",
+ "type": "Workspace"
+}

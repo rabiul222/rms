@@ -1,0 +1,127 @@
+{
+ "actions": [],
+ "autoname": "format:{outlet} - {station_name}",
+ "creation": "2026-08-04 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "station_name",
+  "outlet",
+  "cb_station_1",
+  "is_active",
+  "is_default",
+  "sb_station_routing",
+  "item_groups"
+ ],
+ "fields": [
+  {
+   "fieldname": "station_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Station Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "outlet",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Outlet",
+   "options": "RMS Restaurant Outlet",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_station_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "description": "Items whose Item Group matches no station route here.",
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "label": "Is Fallback Station"
+  },
+  {
+   "fieldname": "sb_station_routing",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Order items in these Item Groups are dispatched to this station.",
+   "fieldname": "item_groups",
+   "fieldtype": "Table MultiSelect",
+   "label": "Routed Item Groups",
+   "options": "RMS KDS Station Item Group"
+  }
+ ],
+ "links": [],
+ "modified": "2026-08-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "RMS",
+ "name": "RMS KDS Station",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Cashier",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Waiter",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Kitchen Staff",
+   "share": 1
+  }
+ ],
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "station_name",
+ "track_changes": 1
+}

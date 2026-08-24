@@ -1,0 +1,323 @@
+{
+ "actions": [],
+ "autoname": "field:outlet_name",
+ "creation": "2026-08-04 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "outlet_name",
+  "company",
+  "is_active",
+  "cb_outlet_1",
+  "warehouse",
+  "currency",
+  "cost_center",
+  "sb_outlet_defaults",
+  "default_customer",
+  "pos_profile",
+  "cb_outlet_2",
+  "selling_price_list",
+  "default_mode_of_payment",
+  "taxes_and_charges",
+  "cash_variance_account",
+  "tip_payable_account",
+  "sb_outlet_ops",
+  "apply_service_charge",
+  "service_charge_percentage",
+  "service_charge_account",
+  "cb_outlet_3",
+  "auto_submit_sales_invoice",
+  "deplete_stock_on_sale",
+  "sb_outlet_qr",
+  "qr_self_order_mode",
+  "cb_outlet_qr",
+  "qr_limit_categories",
+  "qr_item_groups",
+  "sb_outlet_reorder",
+  "auto_reorder",
+  "reorder_cover_days",
+  "cb_outlet_reorder",
+  "reorder_history_days",
+  "default_supplier"
+ ],
+ "fields": [
+  {
+   "fieldname": "outlet_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Outlet Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "cb_outlet_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Source warehouse for recipe stock depletion.",
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Warehouse",
+   "options": "Warehouse",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "company.default_currency",
+   "fetch_if_empty": 1,
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "sb_outlet_defaults",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Walk-in customer used for counter and takeaway invoices.",
+   "fieldname": "default_customer",
+   "fieldtype": "Link",
+   "label": "Default Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fieldname": "pos_profile",
+   "fieldtype": "Link",
+   "label": "POS Profile",
+   "options": "POS Profile"
+  },
+  {
+   "fieldname": "cb_outlet_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "selling_price_list",
+   "fieldtype": "Link",
+   "label": "Selling Price List",
+   "options": "Price List"
+  },
+  {
+   "fieldname": "default_mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Default Mode of Payment",
+   "options": "Mode of Payment"
+  },
+  {
+   "fieldname": "sb_outlet_ops",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "apply_service_charge",
+   "fieldtype": "Check",
+   "label": "Apply Service Charge"
+  },
+  {
+   "depends_on": "eval:doc.apply_service_charge",
+   "fieldname": "service_charge_percentage",
+   "fieldtype": "Percent",
+   "label": "Service Charge %"
+  },
+  {
+   "fieldname": "cb_outlet_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "description": "Submit the Sales Invoice automatically when an order is paid.",
+   "fieldname": "auto_submit_sales_invoice",
+   "fieldtype": "Check",
+   "label": "Auto Submit Sales Invoice"
+  },
+  {
+   "default": "1",
+   "fieldname": "deplete_stock_on_sale",
+   "fieldtype": "Check",
+   "label": "Deplete Recipe Stock On Sale"
+  },
+  {
+   "description": "Used to show a tax-inclusive total on the POS. The submitted Sales Invoice re-runs ERPNext's tax engine and is authoritative.",
+   "fieldname": "taxes_and_charges",
+   "fieldtype": "Link",
+   "label": "Sales Taxes and Charges Template",
+   "options": "Sales Taxes and Charges Template"
+  },
+  {
+   "depends_on": "eval:doc.apply_service_charge",
+   "description": "Income account the service charge is posted to on the Sales Invoice.",
+   "fieldname": "service_charge_account",
+   "fieldtype": "Link",
+   "label": "Service Charge Account",
+   "mandatory_depends_on": "eval:doc.apply_service_charge",
+   "options": "Account"
+  },
+  {
+   "description": "Expense/income account for shift-close cash over/short (FR-16-002).",
+   "fieldname": "cash_variance_account",
+   "fieldtype": "Link",
+   "label": "Cash Variance Account",
+   "options": "Account"
+  },
+  {
+   "description": "Liability account tips are credited to until a Tip Pool pays them out.",
+   "fieldname": "tip_payable_account",
+   "fieldtype": "Link",
+   "label": "Tip Payable Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "sb_outlet_qr",
+   "fieldtype": "Section Break",
+   "label": "QR Self Ordering"
+  },
+  {
+   "default": "Menu + Ordering (Staff Approval)",
+   "description": "Menu Only shows the menu without an order button. Menu + Ordering fires a scanned order straight to the kitchen. Staff Approval holds it as a draft until someone accepts it on the Active Orders board.",
+   "fieldname": "qr_self_order_mode",
+   "fieldtype": "Select",
+   "label": "QR Self Ordering",
+   "options": "Disabled\nMenu Only\nMenu + Ordering\nMenu + Ordering (Staff Approval)"
+  },
+  {
+   "fieldname": "cb_outlet_qr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.qr_self_order_mode != \"Disabled\"",
+   "description": "Show guests only the Item Groups listed beside this. Leave off to show the whole menu.",
+   "fieldname": "qr_limit_categories",
+   "fieldtype": "Check",
+   "label": "Restrict Categories"
+  },
+  {
+   "depends_on": "eval:doc.qr_limit_categories && doc.qr_self_order_mode != \"Disabled\"",
+   "description": "Item Groups a guest may see and order from. Child groups are included automatically.",
+   "fieldname": "qr_item_groups",
+   "fieldtype": "Table MultiSelect",
+   "label": "QR Menu Item Groups",
+   "mandatory_depends_on": "eval:doc.qr_limit_categories",
+   "options": "RMS Outlet QR Item Group"
+  },
+  {
+   "fieldname": "sb_outlet_reorder",
+   "fieldtype": "Section Break",
+   "label": "Reordering"
+  },
+  {
+   "description": "Daily job raises a draft Material Request for ingredients below cover (FR-09-001).",
+   "fieldname": "auto_reorder",
+   "fieldtype": "Check",
+   "label": "Auto-create Material Requests"
+  },
+  {
+   "default": "7",
+   "description": "How many days of consumption an order should top the kitchen up to.",
+   "fieldname": "reorder_cover_days",
+   "fieldtype": "Int",
+   "label": "Days of Cover"
+  },
+  {
+   "fieldname": "cb_outlet_reorder",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "14",
+   "description": "Window used to work out average daily consumption.",
+   "fieldname": "reorder_history_days",
+   "fieldtype": "Int",
+   "label": "Usage History (days)"
+  },
+  {
+   "fieldname": "default_supplier",
+   "fieldtype": "Link",
+   "label": "Default Supplier",
+   "options": "Supplier"
+  }
+ ],
+ "links": [],
+ "modified": "2026-08-08 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "RMS",
+ "name": "RMS Restaurant Outlet",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Cashier",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Waiter",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Kitchen Staff",
+   "share": 1
+  }
+ ],
+ "search_fields": "company,warehouse",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

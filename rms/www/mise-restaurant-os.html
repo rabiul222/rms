@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mise · Restaurant OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'sans-serif'],
+        display: ['Sora', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      colors: {
+        brand: {
+          50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 300: '#6ee7b7',
+          400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857',
+          800: '#065f46', 900: '#064e3b',
+        },
+      },
+      boxShadow: {
+        card: '0 1px 3px 0 rgba(0,0,0,0.06), 0 1px 2px -1px rgba(0,0,0,0.04)',
+        lift: '0 4px 16px -2px rgba(0,0,0,0.10), 0 2px 4px -1px rgba(0,0,0,0.06)',
+        modal: '0 20px 60px -10px rgba(0,0,0,0.18)',
+      },
+      keyframes: {
+        fadeIn: { from: { opacity: '0', transform: 'translateY(6px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+        slideIn: { from: { transform: 'translateX(100%)' }, to: { transform: 'translateX(0)' } },
+        slideInLeft: { from: { transform: 'translateX(-100%)' }, to: { transform: 'translateX(0)' } },
+        pulse2: { '0%,100%': { opacity: '1' }, '50%': { opacity: '0.5' } },
+        scaleIn: { from: { opacity: '0', transform: 'scale(0.95)' }, to: { opacity: '1', transform: 'scale(1)' } },
+      },
+      animation: {
+        fadeIn: 'fadeIn 0.22s ease-out',
+        slideIn: 'slideIn 0.28s ease-out',
+        slideInLeft: 'slideInLeft 0.28s ease-out',
+        scaleIn: 'scaleIn 0.18s ease-out',
+        pulse2: 'pulse2 2s ease-in-out infinite',
+      },
+    },
+  },
+};
+</script>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+  body { font-family: 'Inter', sans-serif; background: #f4f4f1; color: #1c1917; font-feature-settings: 'cv11', 'ss01', 'tnum' 0; }
+  ::selection { background: #047857; color: #ffffff; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: #a8a29e; }
+  .font-display { font-family: 'Sora', sans-serif; letter-spacing: -0.02em; }
+  .font-mono2 { font-family: 'JetBrains Mono', monospace; }
+  kbd { font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 1; background: #ffffff; border: 1px solid #e2e8f0; border-bottom-width: 2px; border-radius: 4px; padding: 3px 4px 2px; color: #64748b; }
+  .sidebar-item { transition: background 0.12s ease, color 0.12s ease; }
+  .card-hover { transition: box-shadow 0.18s ease, border-color 0.18s ease; }
+  .card-hover:hover { box-shadow: 0 10px 28px -10px rgba(28,25,23,0.14); border-color: #d6d3d1; }
+  .btn-press:active { transform: scale(0.97); }
+  .kds-ticket { transition: box-shadow 0.2s ease; }
+  .table-card { transition: all 0.2s ease; }
+  .table-card:hover { transform: scale(1.03); }
+  .kds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; align-content: start; }
+  @keyframes kdsPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(244,63,94,0.40); } 50% { box-shadow: 0 0 0 7px rgba(244,63,94,0); } }
+  .kds-late { animation: kdsPulse 1.8s ease-out infinite; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+// ─── ICON LIBRARY ──────────────────────────────────────────────────────────
+const ICONS = {
+  dashboard: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>,
+  pos: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>,
+  tables: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M6 8V6M18 8V6M6 16v2M18 16v2"/></svg>,
+  orders: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>,
+  reservations: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>,
+  waitlist: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+  kds: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>,
+  onlineorders: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>,
+  delivery: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 4v4h-7V8zM5.5 21a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM18.5 21a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>,
+  menu: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>,
+  inventory: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27,6.96 12,12.01 20.73,6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>,
+  modifiers: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 0-14.14 0M4.93 19.07a10 10 0 0 0 14.14 0"/></svg>,
+  customers: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+  loyalty: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>,
+  marketing: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>,
+  reports: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+  shifts: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>,
+  printers: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="6,9 6,2 18,2 18,9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>,
+  settings: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 0 0 4.93 19.07 10 10 0 0 0 19.07 4.93z"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>,
+  search: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+  bell: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>,
+  chevrondown: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="6,9 12,15 18,9"/></svg>,
+  chevronright: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="9,18 15,12 9,6"/></svg>,
+  plus: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+  minus: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+  x: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+  check: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="20,6 9,17 4,12"/></svg>,
+  edit: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+  trash: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>,
+  send: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9"/></svg>,
+  creditcard: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>,
+  split: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>,
+  transfer: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>,
+  merge: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 6l4-4 4 4M12 2v10.3a4 4 0 0 1-1.17 2.83L4 22M12 12.3a4 4 0 0 0 1.17 2.83L20 22"/></svg>,
+  fire: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>,
+  alert: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+  info: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>,
+  user: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+  phone: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.07 6.07l1.83-1.83a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
+  mail: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,
+  star: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>,
+  tag: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>,
+  download: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>,
+  filter: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="22,3 2,3 10,12.46 10,19 14,21 14,12.46"/></svg>,
+  refresh: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="23,4 23,10 17,10"/><polyline points="1,20 1,14 7,14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>,
+  eye: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,
+  moto: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h-5L8 17M15 6l2 5M15 6l1-2h3M17 11h2a2 2 0 0 1 2 2v1.5"/></svg>,
+  map: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="1,6 1,22 8,18 16,22 23,18 23,2 16,6 8,2"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>,
+  gift: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="20,12 20,22 4,22 4,12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>,
+  zap: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>,
+  clock: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>,
+  package: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27,6.96 12,12.01 20.73,6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>,
+  trending: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/><polyline points="17,6 23,6 23,12"/></svg>,
+  leaf: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 22 16 8"/><path d="M16 8a4 4 0 0 1 0-5.66 4 4 0 0 1 5.66 5.66c-3 3-10 5-10 5z"/></svg>,
+  wheat: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 22 16 8M16 8c0-2.76 2.24-5 5-5s5 2.24 5 5-2.24 5-5 5c-1.38 0-2.63-.56-3.54-1.46"/></svg>,
+  dollar: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>,
+  percent: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>,
+  arrowup: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5,12 12,5 19,12"/></svg>,
+  arrowdown: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19,12 12,19 5,12"/></svg>,
+  wifi: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 16 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>,
+  toggle: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="5" width="22" height="14" rx="7"/><circle cx="16" cy="12" r="3"/></svg>,
+  receipt: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>,
+  home: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>,
+  bike: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>,
+  bolt: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>,
+};
+
+const Icon = ({ name, className = "w-4 h-4" }) => {
+  const icon = ICONS[name] || ICONS.info;
+  return <span className={`inline-flex items-center justify-center ${className}`}>{React.cloneElement(icon, { className })}</span>;
+};
+
+// ─── MOCK DATA ──────────────────────────────────────────────────────────────
+const MENU_CATEGORIES = ['All','Starters','Mains','Pasta','Seafood','Grill','Desserts','Drinks','Sides'];
+
+const MENU_ITEMS = [
+  { id:1, name:'Burrata & Heritage Tomatoes', cat:'Starters', price:16.50, desc:'Stracciatella, aged balsamic, micro basil', tags:['veg','gf'], avail:true, emoji:'S' },
+  { id:2, name:'Seared Scallops', cat:'Starters', price:22.00, desc:'Cauliflower purée, crispy capers, brown butter', tags:['gf'], avail:true, emoji:'S' },
+  { id:3, name:'Wagyu Beef Tartare', cat:'Starters', price:24.00, desc:'Truffle aioli, cornichons, grilled sourdough', tags:[], avail:true, emoji:'S' },
+  { id:4, name:'French Onion Soup', cat:'Starters', price:14.00, desc:'Gruyère croûton, thyme jus', tags:['veg'], avail:true, emoji:'S' },
+  { id:5, name:'Duck Confit', cat:'Mains', price:34.00, desc:'Puy lentils, roasted garlic, cherry jus', tags:[], avail:true, emoji:'M' },
+  { id:6, name:'Pan-Seared Halibut', cat:'Seafood', price:38.00, desc:'Saffron beurre blanc, fennel, samphire', tags:['gf'], avail:true, emoji:'M' },
+  { id:7, name:'Ribeye 300g', cat:'Grill', price:52.00, desc:'Chimichurri, truffle fries, béarnaise', tags:['gf'], avail:true, emoji:'G' },
+  { id:8, name:'Mushroom Risotto', cat:'Mains', price:26.00, desc:'Porcini, parmesan foam, truffle oil', tags:['veg','gf'], avail:true, emoji:'M' },
+  { id:9, name:'Lobster Tagliatelle', cat:'Pasta', price:42.00, desc:'Bisque reduction, cherry tomatoes, chervil', tags:[], avail:true, emoji:'P' },
+  { id:10, name:'Cacio e Pepe', cat:'Pasta', price:22.00, desc:'Tonnarelli, aged pecorino, tellicherry pepper', tags:['veg'], avail:true, emoji:'P' },
+  { id:11, name:'Crème Brûlée', cat:'Desserts', price:12.00, desc:'Tahitian vanilla, candied orange', tags:['veg','gf'], avail:true, emoji:'D' },
+  { id:12, name:'Tarte Tatin', cat:'Desserts', price:13.00, desc:'Caramelised apple, calvados crème fraîche', tags:['veg'], avail:true, emoji:'D' },
+  { id:13, name:'Château Margaux Glass', cat:'Drinks', price:28.00, desc:'2018, Margaux AOC', tags:[], avail:true, emoji:'W' },
+  { id:14, name:'House Negroni', cat:'Drinks', price:16.00, desc:'Campari, Carpano Antica, Beefeater', tags:[], avail:true, emoji:'C' },
+  { id:15, name:'Truffle Fries', cat:'Sides', price:9.00, desc:'Parmesan, black truffle, chive aioli', tags:['veg'], avail:true, emoji:'Si' },
+  { id:16, name:'Haricots Verts', cat:'Sides', price:8.00, desc:'Toasted almonds, shallot, lemon', tags:['veg','gf'], avail:true, emoji:'Si' },
+  { id:17, name:'Lamb Rack', cat:'Grill', price:48.00, desc:'Merguez, harissa yogurt, tabbouleh', tags:['gf'], avail:true, emoji:'G' },
+  { id:18, name:'Sea Bass', cat:'Seafood', price:36.00, desc:'Bouillabaisse broth, rouille, grilled bread', tags:[], avail:true, emoji:'M' },
+  { id:19, name:'Miso Salmon', cat:'Seafood', price:34.00, desc:'Dashi, pickled daikon, edamame', tags:['gf'], avail:true, emoji:'M' },
+  { id:20, name:'Chocolate Fondant', cat:'Desserts', price:14.00, desc:'Valrhona 70%, salted caramel, vanilla ice cream', tags:['veg'], avail:true, emoji:'D' },
+];
+
+const MODIFIERS = {
+  cooking: { name:'Cooking Temp', opts:['Rare','Med-Rare','Medium','Med-Well','Well Done'], multi:false },
+  sides: { name:'Side Swap', opts:['Truffle Fries','Garden Salad','Mashed Potato','Haricots Verts'], multi:false },
+  extras: { name:'Add-Ons', opts:['Extra Sauce (+$2)','Extra Cheese (+$3)','Gluten-Free Base (+$4)','Egg (+$2)'], multi:true },
+  sauce: { name:'Sauce', opts:['Béarnaise','Chimichurri','Peppercorn','Mushroom Jus','None'], multi:false },
+};
+
+const TABLE_DATA = {
+  Main: [
+    { id:'T1', name:'T1', shape:'round', seats:2, status:'available', x:8, y:10, server:'Amélie R.' },
+    { id:'T2', name:'T2', shape:'rect', seats:4, status:'occupied', x:25, y:10, server:'Marco V.', order:'#1042', minutes:28 },
+    { id:'T3', name:'T3', shape:'rect', seats:4, status:'occupied', x:42, y:10, server:'Amélie R.', order:'#1043', minutes:12 },
+    { id:'T4', name:'T4', shape:'round', seats:6, status:'reserved', x:60, y:10, server:'—', reservation:'Smith Party 7pm' },
+    { id:'T5', name:'T5', shape:'rect', seats:8, status:'occupied', x:8, y:40, server:'Léa P.', order:'#1044', minutes:5 },
+    { id:'T6', name:'T6', shape:'round', seats:2, status:'dirty', x:25, y:40, server:'—' },
+    { id:'T7', name:'T7', shape:'rect', seats:4, status:'available', x:42, y:40, server:'—' },
+    { id:'T8', name:'T8', shape:'round', seats:4, status:'occupied', x:60, y:40, server:'Marco V.', order:'#1045', minutes:45 },
+    { id:'T9', name:'T9', shape:'rect', seats:6, status:'available', x:75, y:10, server:'—' },
+    { id:'T10', name:'T10', shape:'round', seats:2, status:'reserved', x:75, y:40, server:'—', reservation:'Chen 8:30pm' },
+  ],
+  Patio: [
+    { id:'P1', name:'P1', shape:'round', seats:2, status:'available', x:10, y:15, server:'—' },
+    { id:'P2', name:'P2', shape:'round', seats:2, status:'occupied', x:30, y:15, server:'Léa P.', order:'#1046', minutes:18 },
+    { id:'P3', name:'P3', shape:'rect', seats:4, status:'available', x:50, y:15, server:'—' },
+    { id:'P4', name:'P4', shape:'round', seats:4, status:'available', x:70, y:15, server:'—' },
+    { id:'P5', name:'P5', shape:'rect', seats:6, status:'occupied', x:10, y:50, server:'Amélie R.', order:'#1047', minutes:8 },
+    { id:'P6', name:'P6', shape:'round', seats:2, status:'dirty', x:30, y:50, server:'—' },
+  ],
+  Bar: [
+    { id:'B1', name:'B1', shape:'round', seats:2, status:'occupied', x:10, y:30, server:'Jordan K.', order:'#1048', minutes:22 },
+    { id:'B2', name:'B2', shape:'round', seats:2, status:'available', x:30, y:30, server:'—' },
+    { id:'B3', name:'B3', shape:'round', seats:2, status:'occupied', x:50, y:30, server:'Jordan K.', order:'#1049', minutes:7 },
+    { id:'B4', name:'B4', shape:'round', seats:2, status:'available', x:70, y:30, server:'—' },
+  ],
+  Upstairs: [
+    { id:'U1', name:'U1', shape:'rect', seats:10, status:'reserved', x:20, y:20, server:'—', reservation:'Private Event 8pm' },
+    { id:'U2', name:'U2', shape:'rect', seats:8, status:'available', x:55, y:20, server:'—' },
+    { id:'U3', name:'U3', shape:'rect', seats:6, status:'available', x:20, y:55, server:'—' },
+  ],
+};
+
+const ORDERS_DATA = [
+  { id:'#1042', table:'T2', type:'Dine-in', server:'Marco V.', status:'served', items:4, total:142.50, time:'7:32 PM', date:'Today' },
+  { id:'#1043', table:'T3', type:'Dine-in', server:'Amélie R.', status:'preparing', items:3, total:98.00, time:'7:44 PM', date:'Today' },
+  { id:'#1044', table:'T5', type:'Dine-in', server:'Léa P.', status:'new', items:6, total:210.00, time:'7:51 PM', date:'Today' },
+  { id:'#1045', table:'T8', type:'Dine-in', server:'Marco V.', status:'preparing', items:2, total:88.00, time:'7:09 PM', date:'Today' },
+  { id:'#1046', table:'P2', type:'Dine-in', server:'Léa P.', status:'served', items:2, total:56.00, time:'7:37 PM', date:'Today' },
+  { id:'#1047', table:'P5', type:'Dine-in', server:'Amélie R.', status:'preparing', items:4, total:124.00, time:'7:47 PM', date:'Today' },
+  { id:'#1048', table:'B1', type:'Dine-in', server:'Jordan K.', status:'served', items:3, total:72.00, time:'7:33 PM', date:'Today' },
+  { id:'#1049', table:'B3', type:'Dine-in', server:'Jordan K.', status:'new', items:2, total:44.00, time:'7:48 PM', date:'Today' },
+  { id:'#1038', table:'T4', type:'Takeaway', server:'—', status:'paid', items:2, total:62.00, time:'6:55 PM', date:'Today' },
+  { id:'#1037', table:'—', type:'Delivery', server:'—', status:'paid', items:3, total:89.50, time:'6:40 PM', date:'Today' },
+  { id:'#1036', table:'T1', type:'Dine-in', server:'Amélie R.', status:'paid', items:5, total:178.00, time:'6:22 PM', date:'Today' },
+  { id:'#1035', table:'T7', type:'Dine-in', server:'Marco V.', status:'void', items:1, total:16.50, time:'6:11 PM', date:'Today' },
+];
+
+const RESERVATIONS_DATA = [
+  { id:1, name:'Emily & James Chen', party:4, date:'Today', time:'7:00 PM', status:'confirmed', phone:'(415) 555-0192', table:'T4', notes:'Anniversary dinner — champagne ready' },
+  { id:2, name:'Sarah Mitchell', party:8, date:'Today', time:'7:30 PM', status:'confirmed', phone:'(415) 555-0144', table:'U1', notes:'Birthday, vegan option needed' },
+  { id:3, name:'The Rosenberg Group', party:6, date:'Today', time:'8:00 PM', status:'confirmed', phone:'(415) 555-0198', table:'T4', notes:'Corporate, AV needed' },
+  { id:4, name:'Dr. Priya Sharma', party:2, date:'Today', time:'8:30 PM', status:'confirmed', phone:'(415) 555-0167', table:'T10', notes:'Gluten-free only' },
+  { id:5, name:'Martinez Family', party:5, date:'Tomorrow', time:'6:30 PM', status:'pending', phone:'(415) 555-0155', table:'—', notes:'' },
+  { id:6, name:'Alex Turner', party:3, date:'Tomorrow', time:'7:00 PM', status:'confirmed', phone:'(415) 555-0122', table:'—', notes:'Window table if possible' },
+  { id:7, name:'Nguyen Corporate', party:12, date:'Tomorrow', time:'12:00 PM', status:'confirmed', phone:'(415) 555-0177', table:'U1', notes:'Lunch — set menu' },
+];
+
+const WAITLIST_DATA = [
+  { id:1, name:'Thompson', party:2, wait:15, contact:'(415) 555-0111', status:'waiting', added:'7:52 PM' },
+  { id:2, name:'O\'Brien', party:4, wait:25, contact:'(415) 555-0133', status:'waiting', added:'7:55 PM' },
+  { id:3, name:'Yamamoto', party:3, wait:30, contact:'(415) 555-0188', status:'notified', added:'7:48 PM' },
+  { id:4, name:'Williams', party:6, wait:45, contact:'(415) 555-0199', status:'waiting', added:'8:01 PM' },
+];
+
+const KDS_TICKETS = [
+  { id:'#1044', table:'T5', server:'Léa P.', station:'Hot Line', elapsed:3, items:[
+    { name:'Duck Confit', mods:['Med-Well'], course:1, status:'cooking' },
+    { name:'Mushroom Risotto', mods:['Extra Cheese'], course:1, status:'cooking' },
+    { name:'Lobster Tagliatelle', mods:[], course:2, status:'pending' },
+  ]},
+  { id:'#1043', table:'T3', server:'Amélie R.', station:'Hot Line', elapsed:8, items:[
+    { name:'Ribeye 300g', mods:['Medium','Béarnaise','Truffle Fries'], course:1, status:'ready' },
+    { name:'Duck Confit', mods:['Med-Rare'], course:1, status:'cooking' },
+  ]},
+  { id:'#1047', table:'P5', server:'Amélie R.', station:'Grill', elapsed:12, items:[
+    { name:'Ribeye 300g', mods:['Rare','Chimichurri'], course:1, status:'late' },
+    { name:'Lamb Rack', mods:['Medium'], course:1, status:'late' },
+  ]},
+  { id:'#1048', table:'B1', server:'Jordan K.', station:'Bar', elapsed:6, items:[
+    { name:'House Negroni', mods:[], course:1, status:'ready' },
+    { name:'Château Margaux Glass', mods:[], course:1, status:'ready' },
+  ]},
+  { id:'#1049', table:'B3', server:'Jordan K.', station:'Bar', elapsed:2, items:[
+    { name:'House Negroni', mods:[], course:1, status:'cooking' },
+  ]},
+  { id:'#1046', table:'P2', server:'Léa P.', station:'Cold Line', elapsed:7, items:[
+    { name:'Burrata & Heritage Tomatoes', mods:[], course:1, status:'ready' },
+    { name:'Wagyu Beef Tartare', mods:['Extra Sauce'], course:1, status:'cooking' },
+  ]},
+  { id:'#1045', table:'T8', server:'Marco V.', station:'Pastry', elapsed:22, items:[
+    { name:'Crème Brûlée', mods:[], course:3, status:'late' },
+    { name:'Chocolate Fondant', mods:[], course:3, status:'late' },
+  ]},
+];
+
+const INVENTORY_DATA = [
+  { id:1, name:'Wagyu Beef A5', unit:'kg', qty:4.2, threshold:3, supplier:'Prime Meats Co.', cost:85, status:'ok' },
+  { id:2, name:'Truffle (Black)', unit:'g', qty:180, threshold:200, supplier:'Terra Noire', cost:3.5, status:'low' },
+  { id:3, name:'Burrata', unit:'pcs', qty:24, threshold:12, supplier:'La Fromagerie', cost:4.2, status:'ok' },
+  { id:4, name:'Lobster (Live)', unit:'kg', qty:3.5, threshold:4, supplier:'Ocean Fresh', cost:42, status:'low' },
+  { id:5, name:'Château Margaux 2018', unit:'btl', qty:18, threshold:6, supplier:'Wine Cellars Ltd', cost:85, status:'ok' },
+  { id:6, name:'Saffron', unit:'g', qty:12, threshold:15, supplier:'Spice Route', cost:8, status:'low' },
+  { id:7, name:'Wagyu Tartare Mix', unit:'kg', qty:2.8, threshold:2, supplier:'Prime Meats Co.', cost:72, status:'ok' },
+  { id:8, name:'Sourdough Bread', unit:'loaves', qty:8, threshold:10, supplier:'Maison Bread', cost:6, status:'low' },
+  { id:9, name:'Scallops (King)', unit:'kg', qty:6, threshold:3, supplier:'Ocean Fresh', cost:35, status:'ok' },
+  { id:10, name:'Valrhona 70% Chocolate', unit:'kg', qty:3.2, threshold:2, supplier:'French Foods', cost:28, status:'ok' },
+  { id:11, name:'Heavy Cream', unit:'L', qty:9, threshold:5, supplier:'Local Dairy', cost:4, status:'ok' },
+  { id:12, name:'Tahitian Vanilla Pods', unit:'pcs', qty:22, threshold:10, supplier:'Spice Route', cost:5, status:'ok' },
+];
+
+const CUSTOMERS_DATA = [
+  { id:1, name:'Catherine Beaumont', email:'cath.beaumont@email.com', phone:'(415) 555-0101', visits:28, spend:3840, tier:'platinum', last:'2 days ago', points:3840, notes:'Prefers window table, wine pairing enthusiast' },
+  { id:2, name:'James Okonkwo', email:'j.okonkwo@corp.com', phone:'(415) 555-0102', visits:15, spend:2210, tier:'gold', last:'5 days ago', points:2210, notes:'Entertaining clients monthly, expense account' },
+  { id:3, name:'Sophie Tremblay', email:'sophie.t@gmail.com', phone:'(415) 555-0103', visits:42, spend:5620, tier:'platinum', last:'Yesterday', points:5620, notes:'VIP, always orders Château Margaux' },
+  { id:4, name:'Michael Reyes', email:'m.reyes@email.com', phone:'(415) 555-0104', visits:8, spend:890, tier:'silver', last:'2 weeks ago', points:890, notes:'Allergic to shellfish' },
+  { id:5, name:'Yuki Tanaka', email:'yukitanaka@mail.jp', phone:'(415) 555-0105', visits:22, spend:2980, tier:'gold', last:'3 days ago', points:2980, notes:'Visiting from Tokyo monthly' },
+  { id:6, name:'Hannah Müller', email:'h.muller@eu.net', phone:'(415) 555-0106', visits:5, spend:420, tier:'bronze', last:'1 month ago', points:420, notes:'' },
+];
+
+const ONLINE_ORDERS = [
+  { id:'#OD-552', platform:'UberEats', items:3, total:68.50, status:'preparing', time:'7:48 PM', driver:'—', eta:'8:05 PM', addr:'142 Oak St' },
+  { id:'#OD-551', platform:'DoorDash', items:2, total:44.00, status:'pickup', time:'7:35 PM', driver:'Carlos M.', eta:'7:58 PM', addr:'88 Maple Ave' },
+  { id:'#OD-550', platform:'In-house', items:4, total:112.00, status:'delivering', time:'7:22 PM', driver:'Alex T.', eta:'7:52 PM', addr:'501 Pine Blvd' },
+  { id:'#OD-549', platform:'UberEats', items:1, total:22.00, status:'delivered', time:'7:10 PM', driver:'Mike R.', eta:'Done', addr:'77 Cedar Ln' },
+  { id:'#OD-548', platform:'DoorDash', items:3, total:89.00, status:'delivered', time:'6:55 PM', driver:'Sarah L.', eta:'Done', addr:'320 Birch Way' },
+];
+
+const SHIFTS_DATA = [
+  { id:1, name:'Amélie Rousseau', role:'Head Server', clockIn:'5:00 PM', clockOut:'—', hours:'2h 58m', status:'on', color:'emerald' },
+  { id:2, name:'Marco Visconti', role:'Server', clockIn:'5:00 PM', clockOut:'—', hours:'2h 58m', status:'on', color:'emerald' },
+  { id:3, name:'Léa Petit', role:'Server', clockIn:'5:30 PM', clockOut:'—', hours:'2h 28m', status:'on', color:'emerald' },
+  { id:4, name:'Jordan Kim', role:'Bartender', clockIn:'4:00 PM', clockOut:'—', hours:'3h 58m', status:'on', color:'emerald' },
+  { id:5, name:'Thomas Blanc', role:'Chef de Partie', clockIn:'3:00 PM', clockOut:'—', hours:'4h 58m', status:'on', color:'emerald' },
+  { id:6, name:'Nadia Kowalski', role:'Sous Chef', clockIn:'2:00 PM', clockOut:'—', hours:'5h 58m', status:'on', color:'emerald' },
+  { id:7, name:'Ben Santos', role:'Dishwasher', clockIn:'4:30 PM', clockOut:'—', hours:'3h 28m', status:'on', color:'emerald' },
+  { id:8, name:'Claire Dupont', role:'Host', clockIn:'5:00 PM', clockOut:'10:00 PM', hours:'5h 00m', status:'off', color:'slate' },
+];
+
+const PRINTERS_DATA = [
+  { id:1, name:'Kitchen Main', type:'Kitchen', model:'Epson TM-T88VII', ip:'192.168.1.101', status:'online', jobs:14 },
+  { id:2, name:'Bar Printer', type:'Bar', model:'Star TSP143', ip:'192.168.1.102', status:'online', jobs:6 },
+  { id:3, name:'Receipt Desk', type:'Receipt', model:'Epson TM-T20III', ip:'192.168.1.103', status:'online', jobs:22 },
+  { id:4, name:'Patio Kitchen', type:'Kitchen', model:'Epson TM-T88VII', ip:'192.168.1.104', status:'offline', jobs:0 },
+  { id:5, name:'Manager Office', type:'Receipt', model:'HP LaserJet M110we', ip:'192.168.1.105', status:'online', jobs:3 },
+];
+
+const PROMOTIONS_DATA = [
+  { id:1, code:'LUMIERE20', type:'Percent', value:20, uses:148, max:200, expires:'Dec 31, 2025', status:'active', revenue:2840 },
+  { id:2, code:'HAPPYHOUR', type:'Fixed', value:10, uses:312, max:999, expires:'Ongoing', status:'active', revenue:3120 },
+  { id:3, code:'BDAY2025', type:'Percent', value:15, uses:44, max:100, expires:'Dec 31, 2025', status:'active', revenue:890 },
+  { id:4, code:'LAUNCH10', type:'Fixed', value:10, uses:500, max:500, expires:'Jun 30, 2025', status:'expired', revenue:5000 },
+];
+
+// ─── HELPERS ────────────────────────────────────────────────────────────────
+const fmt = (n) => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+const StatusBadge = ({ status }) => {
+  const map = {
+    available:'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    paid:'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    ready:'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    online:'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    confirmed:'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    ok:'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    active:'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    occupied:'bg-amber-50 text-amber-700 ring-amber-200',
+    preparing:'bg-amber-50 text-amber-700 ring-amber-200',
+    held:'bg-amber-50 text-amber-700 ring-amber-200',
+    pending:'bg-amber-50 text-amber-700 ring-amber-200',
+    waiting:'bg-amber-50 text-amber-700 ring-amber-200',
+    cooking:'bg-amber-50 text-amber-700 ring-amber-200',
+    pickup:'bg-sky-50 text-sky-700 ring-sky-200',
+    reserved:'bg-sky-50 text-sky-700 ring-sky-200',
+    new:'bg-sky-50 text-sky-700 ring-sky-200',
+    'in-transit':'bg-sky-50 text-sky-700 ring-sky-200',
+    delivering:'bg-sky-50 text-sky-700 ring-sky-200',
+    dirty:'bg-rose-50 text-rose-700 ring-rose-200',
+    cancelled:'bg-rose-50 text-rose-700 ring-rose-200',
+    void:'bg-rose-50 text-rose-700 ring-rose-200',
+    expired:'bg-rose-50 text-rose-700 ring-rose-200',
+    offline:'bg-slate-100 text-slate-500 ring-slate-200',
+    low:'bg-rose-50 text-rose-700 ring-rose-200',
+    served:'bg-violet-50 text-violet-700 ring-violet-200',
+    notified:'bg-violet-50 text-violet-700 ring-violet-200',
+    delivered:'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    on:'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    off:'bg-slate-100 text-slate-500 ring-slate-200',
+    platinum:'bg-violet-50 text-violet-700 ring-violet-200',
+    gold:'bg-amber-50 text-amber-700 ring-amber-200',
+    silver:'bg-sky-50 text-sky-700 ring-sky-200',
+    bronze:'bg-orange-50 text-orange-700 ring-orange-200',
+  };
+  const cls = map[status] || 'bg-slate-100 text-slate-600 ring-slate-200';
+  const m = cls.match(/text-([a-z]+)-700/);
+  const dot = m ? `bg-${m[1]}-500` : 'bg-slate-400';
+  return <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium ring-1 ring-inset ${cls} capitalize`}><span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${dot}`}/>{status}</span>;
+};
+
+// ─── CLOCK ──────────────────────────────────────────────────────────────────
+const LiveClock = () => {
+  const [t, setT] = useState(new Date());
+  useEffect(() => { const i = setInterval(()=>setT(new Date()),1000); return ()=>clearInterval(i); },[]);
+  const fmt = t.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  return <span className="text-slate-700 font-medium text-sm tabular-nums">{fmt}</span>;
+};
+
+// ─── MODAL WRAPPER ──────────────────────────────────────────────────────────
+const Modal = ({ onClose, title, children, wide }) => (
+  <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{background:'rgba(24,22,20,0.5)', backdropFilter:'blur(3px)'}}>
+    <div className={`bg-white rounded-2xl shadow-modal w-full ${wide?'max-w-3xl':'max-w-lg'} animate-scaleIn max-h-[92vh] flex flex-col`}>
+      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <h3 className="font-display font-bold text-slate-900 text-lg tracking-tight">{title}</h3>
+        <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"><Icon name="x" className="w-4 h-4"/></button>
+      </div>
+      <div className="overflow-y-auto flex-1 p-6">{children}</div>
+    </div>
+  </div>
+);
+
+// ─── DRAWER ─────────────────────────────────────────────────────────────────
+const Drawer = ({ onClose, title, children }) => (
+  <div className="fixed inset-0 z-40 flex" style={{background:'rgba(24,22,20,0.4)', backdropFilter:'blur(2px)'}}>
+    <div className="flex-1" onClick={onClose}/>
+    <div className="w-full max-w-md bg-white shadow-modal animate-slideIn flex flex-col h-full">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <h3 className="font-display font-bold text-slate-900 text-lg">{title}</h3>
+        <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"><Icon name="x" className="w-4 h-4"/></button>
+      </div>
+      <div className="overflow-y-auto flex-1 p-6">{children}</div>
+    </div>
+  </div>
+);
+
+// ─── SIDEBAR ────────────────────────────────────────────────────────────────
+const NAV_GROUPS = [
+  { label:'OVERVIEW', items:[{key:'dashboard',icon:'dashboard',label:'Dashboard'}] },
+  { label:'OPERATIONS', items:[
+    {key:'pos',icon:'pos',label:'POS Terminal'},
+    {key:'tables',icon:'tables',label:'Floor Plan'},
+    {key:'orders',icon:'orders',label:'Orders'},
+    {key:'reservations',icon:'reservations',label:'Reservations'},
+    {key:'waitlist',icon:'waitlist',label:'Waitlist'},
+  ]},
+  { label:'KITCHEN', items:[
+    {key:'kds',icon:'kds',label:'Kitchen Display'},
+    {key:'onlineorders',icon:'onlineorders',label:'Online Orders'},
+    {key:'delivery',icon:'delivery',label:'Delivery Tracking'},
+  ]},
+  { label:'MENU', items:[
+    {key:'menu',icon:'menu',label:'Menu Management'},
+    {key:'inventory',icon:'inventory',label:'Inventory'},
+    {key:'modifiers',icon:'modifiers',label:'Modifiers & Combos'},
+  ]},
+  { label:'CUSTOMERS', items:[
+    {key:'customers',icon:'customers',label:'Customers'},
+    {key:'loyalty',icon:'loyalty',label:'Loyalty'},
+    {key:'marketing',icon:'marketing',label:'Marketing'},
+  ]},
+  { label:'REPORTS', items:[{key:'reports',icon:'reports',label:'Reports & Analytics'}] },
+  { label:'ADMIN', items:[
+    {key:'shifts',icon:'shifts',label:'Shifts'},
+    {key:'printers',icon:'printers',label:'Printers'},
+    {key:'settings',icon:'settings',label:'Settings'},
+  ]},
+];
+
+const Sidebar = ({ active, setActive, collapsed }) => (
+  <aside className={`${collapsed?'w-16':'w-64'} flex-shrink-0 h-screen flex flex-col transition-all duration-200 overflow-hidden border-r border-white/5`} style={{background:'#0f1512'}}>
+    <div className="px-4 h-16 flex items-center gap-3 flex-shrink-0 border-b border-white/5">
+      <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{background:'linear-gradient(135deg,#10b981 0%,#047857 100%)', boxShadow:'0 2px 10px rgba(16,185,129,0.35)'}}>
+        <Icon name="fire" className="w-4 h-4 text-white"/>
+      </div>
+      {!collapsed && <div className="min-w-0">
+        <div className="font-display font-bold text-white text-[16px] leading-none tracking-tight">Mise</div>
+        <div className="font-mono2 text-[9px] uppercase mt-1.5 tracking-[0.18em]" style={{color:'#64786c'}}>Restaurant OS</div>
+      </div>}
+    </div>
+    <nav className="flex-1 overflow-y-auto py-4 px-2.5 space-y-5">
+      {NAV_GROUPS.map(g => (
+        <div key={g.label}>
+          {!collapsed && <div className="text-[10px] font-semibold px-2.5 mb-1.5 uppercase tracking-[0.14em]" style={{color:'#55655c'}}>{g.label}</div>}
+          <div className="space-y-0.5">
+            {g.items.map(item => {
+              const isActive = active === item.key;
+              return (
+                <button key={item.key} onClick={()=>setActive(item.key)}
+                  className={`sidebar-item relative w-full flex items-center gap-3 px-2.5 py-2 rounded-md text-[13px]
+                    ${isActive ? 'bg-emerald-400/10 text-white font-semibold' : 'font-medium text-[#93a69b] hover:text-white hover:bg-white/5'}`}>
+                  {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-emerald-400 rounded-r-full"/>}
+                  <Icon name={item.icon} className={`w-4 h-4 flex-shrink-0 ${isActive?'text-emerald-400':''}`}/>
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </nav>
+    <div className="px-3 py-3 flex-shrink-0 border-t border-white/5">
+      <div className={`flex items-center gap-3 ${collapsed?'justify-center':''} px-1 py-1`}>
+        <div className="relative flex-shrink-0">
+          <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style={{background:'linear-gradient(135deg,#059669,#065f46)'}}>NR</div>
+          <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full" style={{border:'2px solid #0f1512'}}/>
+        </div>
+        {!collapsed && <div className="min-w-0">
+          <div className="text-[13px] font-semibold truncate" style={{color:'#e7efe9'}}>Nadia Roux</div>
+          <div className="text-[11px] truncate" style={{color:'#55655c'}}>Manager on Duty</div>
+        </div>}
+      </div>
+    </div>
+  </aside>
+);
+
+// ─── TOP BAR ─────────────────────────────────────────────────────────────────
+const TopBar = ({ title, sidebarCollapsed, setSidebarCollapsed }) => (
+  <header className="h-16 bg-white/85 border-b border-[#e7e7e2] flex items-center px-5 gap-4 flex-shrink-0" style={{backdropFilter:'blur(8px)'}}>
+    <button onClick={()=>setSidebarCollapsed(s=>!s)} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors btn-press">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="w-4 h-4">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <div className="flex items-center gap-2 min-w-0">
+      <span className="text-[13px] font-medium text-slate-400 hidden md:block">Mise</span>
+      <Icon name="chevronright" className="w-3.5 h-3.5 text-slate-300 hidden md:block"/>
+      <div className="font-display font-bold text-[#1c1917] text-[15px] tracking-tight truncate">{title}</div>
+    </div>
+    <div className="flex-1 max-w-sm ml-2">
+      <div className="relative">
+        <Icon name="search" className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"/>
+        <input placeholder="Search orders, tables, guests…" className="w-full pl-9 pr-14 py-2 text-[13px] bg-[#f4f4f1] border border-transparent rounded-lg text-slate-700 placeholder-slate-400 transition-all focus:outline-none focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"/>
+        <span className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1"><kbd>⌘</kbd><kbd>K</kbd></span>
+      </div>
+    </div>
+    <div className="flex-1"/>
+    <div className="flex items-center gap-2 px-3 py-1.5 bg-[#f4f4f1] rounded-lg text-xs text-slate-600">
+      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse2"/>
+      <span className="font-semibold">Evening Shift</span>
+      <span className="text-slate-300">·</span>
+      <LiveClock/>
+    </div>
+    <button className="relative p-2 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors btn-press">
+      <Icon name="bell" className="w-[18px] h-[18px]"/>
+      <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full border-2 border-white"/>
+    </button>
+    <div className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1.5 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors">
+      <div className="relative">
+        <div className="w-7 h-7 rounded-full bg-emerald-700 flex items-center justify-center text-white text-[11px] font-bold">NR</div>
+        <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white"/>
+      </div>
+      <div className="leading-tight hidden lg:block">
+        <div className="text-[13px] font-semibold text-slate-800">Nadia R.</div>
+        <div className="text-[10px] text-slate-400 font-medium">Manager</div>
+      </div>
+      <Icon name="chevrondown" className="w-3.5 h-3.5 text-slate-400"/>
+    </div>
+  </header>
+);
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+const Dashboard = () => {
+  const kpis = [
+    { label:'Revenue Today', value:'$4,218', change:'+12.4%', up:true, icon:'dollar', color:'emerald' },
+    { label:'Orders Today', value:'49', change:'+8.2%', up:true, icon:'receipt', color:'sky' },
+    { label:'Avg. Check', value:'$86.09', change:'-2.1%', up:false, icon:'trending', color:'amber' },
+    { label:'Table Turns', value:'2.8', change:'+0.4', up:true, icon:'refresh', color:'violet' },
+  ];
+  const hourlyData = [
+    {h:'11',v:180},{h:'12',v:620},{h:'13',v:840},{h:'14',v:460},{h:'15',v:220},
+    {h:'16',v:160},{h:'17',v:380},{h:'18',v:590},{h:'19',v:920},{h:'20',v:780},
+  ];
+  const maxV = 920;
+  const topItems = [
+    { name:'Ribeye 300g', count:18, rev:936 },
+    { name:'Lobster Tagliatelle', count:14, rev:588 },
+    { name:'Duck Confit', count:22, rev:748 },
+    { name:'Wagyu Tartare', count:11, rev:264 },
+    { name:'Crème Brûlée', count:28, rev:336 },
+  ];
+  const recentOrders = ORDERS_DATA.slice(0,6);
+
+  return (
+    <div className="p-6 space-y-6 animate-fadeIn">
+      {/* KPI Cards */}
+      <div className="grid grid-cols-4 gap-4">
+        {kpis.map((k,i) => (
+          <div key={i} className="bg-white rounded-xl border border-slate-200 shadow-card p-5 card-hover">
+            <div className="flex items-start justify-between mb-3">
+              <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                k.color==='emerald'?'bg-emerald-50 text-emerald-600':
+                k.color==='sky'?'bg-sky-50 text-sky-600':
+                k.color==='amber'?'bg-amber-50 text-amber-600':'bg-violet-50 text-violet-600'
+              }`}>
+                <Icon name={k.icon} className="w-4 h-4"/>
+              </div>
+              <span className={`flex items-center gap-1 text-xs font-semibold ${k.up?'text-emerald-600':'text-rose-500'}`}>
+                <Icon name={k.up?'arrowup':'arrowdown'} className="w-3 h-3"/>{k.change}
+              </span>
+            </div>
+            <div className="font-display font-bold text-2xl text-slate-900 mb-0.5">{k.value}</div>
+            <div className="text-slate-500 text-sm">{k.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        {/* Sales Bar Chart */}
+        <div className="col-span-2 bg-white rounded-xl border border-slate-200 shadow-card p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-display font-bold text-slate-900">Hourly Sales</h3>
+              <p className="text-slate-500 text-xs mt-0.5">Today — Bistro Lumière</p>
+            </div>
+            <div className="flex gap-1">
+              {['Today','Week','Month'].map(t => (
+                <button key={t} className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${t==='Today'?'bg-slate-900 text-white':'text-slate-500 hover:bg-slate-100'}`}>{t}</button>
+              ))}
+            </div>
+          </div>
+          <svg viewBox="0 0 500 160" className="w-full" style={{height:160}}>
+            <defs>
+              <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#059669"/>
+                <stop offset="100%" stopColor="#10b981" stopOpacity="0.6"/>
+              </linearGradient>
+            </defs>
+            {hourlyData.map((d,i) => {
+              const bh = (d.v/maxV)*130;
+              const x = 20+i*47;
+              return (
+                <g key={i}>
+                  <rect x={x} y={145-bh} width={32} height={bh} rx={4} fill="url(#barGrad)" opacity={d.h==='19'?1:0.75}/>
+                  <text x={x+16} y={155} textAnchor="middle" fontSize="9" fill="#94a3b8">{d.h}h</text>
+                  {d.h==='19' && <text x={x+16} y={145-bh-5} textAnchor="middle" fontSize="8" fill="#059669" fontWeight="600">${d.v}</text>}
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+
+        {/* Current Shift */}
+        <div className="bg-white rounded-xl border border-slate-200 shadow-card p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-display font-bold text-slate-900">Current Shift</h3>
+            <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse2"/>Evening
+            </span>
+          </div>
+          <div className="space-y-3">
+            {SHIFTS_DATA.filter(s=>s.status==='on').slice(0,5).map(s => (
+              <div key={s.id} className="flex items-center gap-3">
+                <div className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-xs font-bold flex-shrink-0">
+                  {s.name.split(' ').map(n=>n[0]).join('')}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium text-slate-900 truncate">{s.name}</div>
+                  <div className="text-xs text-slate-500">{s.role}</div>
+                </div>
+                <div className="text-xs text-emerald-600 font-medium">{s.hours}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 pt-3 border-t border-slate-100 text-center">
+            <div className="text-2xl font-display font-bold text-slate-900">7</div>
+            <div className="text-xs text-slate-500">Staff on duty</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        {/* Recent Orders */}
+        <div className="col-span-2 bg-white rounded-xl border border-slate-200 shadow-card">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+            <h3 className="font-display font-bold text-slate-900">Recent Orders</h3>
+            <span className="text-xs text-slate-500">{recentOrders.length} orders</span>
+          </div>
+          <div className="divide-y divide-slate-50">
+            {recentOrders.map(o => (
+              <div key={o.id} className="flex items-center gap-4 px-5 py-3 hover:bg-slate-50 transition-colors">
+                <div className="text-sm font-mono font-semibold text-slate-700 w-16">{o.id}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium text-slate-800">{o.type} · {o.table!=='—'?`Table ${o.table.replace('T','')}`:'Takeout'}</div>
+                  <div className="text-xs text-slate-400">{o.server} · {o.time}</div>
+                </div>
+                <StatusBadge status={o.status}/>
+                <div className="text-sm font-semibold text-slate-900 w-20 text-right">{fmt(o.total)}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Top Items + Low Stock */}
+        <div className="space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-card p-5">
+            <h3 className="font-display font-bold text-slate-900 mb-3">Top Sellers</h3>
+            <div className="space-y-2.5">
+              {topItems.map((item,i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <span className="text-xs font-bold text-slate-400 w-4">{i+1}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs font-medium text-slate-800 truncate">{item.name}</div>
+                    <div className="w-full bg-slate-100 rounded-full h-1 mt-1">
+                      <div className="bg-emerald-500 h-1 rounded-full" style={{width:`${(item.count/28)*100}%`}}/>
+                    </div>
+                  </div>
+                  <div className="text-xs text-slate-500 text-right w-12">{item.count}x</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="bg-rose-50 border border-rose-200 rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Icon name="alert" className="w-4 h-4 text-rose-500"/>
+              <span className="text-sm font-semibold text-rose-700">Low Stock Alerts</span>
+            </div>
+            {INVENTORY_DATA.filter(i=>i.status==='low').map(item => (
+              <div key={item.id} className="flex justify-between items-center py-1">
+                <span className="text-xs text-rose-700">{item.name}</span>
+                <span className="text-xs font-semibold text-rose-800">{item.qty} {item.unit}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Service Insight */}
+      <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-xl p-5 flex items-center gap-4">
+        <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center flex-shrink-0">
+          <Icon name="zap" className="w-5 h-5 text-white"/>
+        </div>
+        <div className="flex-1">
+          <div className="text-white font-semibold text-sm">Service Insight - Peak Hour Alert</div>
+          <div className="text-slate-400 text-xs mt-0.5">Dinner rush expected 8:00–9:30 PM (est. 28 covers). Consider calling in backup server. T4, T9 will free up in ~15 min.</div>
+        </div>
+        <button className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold rounded-lg transition-colors btn-press flex-shrink-0">Act Now</button>
+      </div>
+    </div>
+  );
+};
+
+// ─── POS ─────────────────────────────────────────────────────────────────────
+const POS = () => {
+  const [orderType, setOrderType] = useState('Dine-in');
+  const [selTable, setSelTable] = useState('T3');
+  const [selCat, setSelCat] = useState('All');
+  const [cart, setCart] = useState([
+    { id:5, name:'Duck Confit', price:34.00, qty:1, mods:['Med-Well'], notes:'' },
+    { id:9, name:'Lobster Tagliatelle', price:42.00, qty:1, mods:[], notes:'No chervil' },
+    { id:14, name:'House Negroni', price:16.00, qty:2, mods:[], notes:'' },
+  ]);
+  const [showModModal, setShowModModal] = useState(null);
+  const [showPayModal, setShowPayModal] = useState(false);
+  const [showSplitModal, setShowSplitModal] = useState(false);
+  const [selMods, setSelMods] = useState({});
+  const [tip, setTip] = useState(18);
+  const [heldOrders, setHeldOrders] = useState([{id:'H-1',table:'T1',items:3,total:68},{id:'H-2',table:'T6',items:2,total:44}]);
+  const [activeHeld, setActiveHeld] = useState(null);
+  const [discount, setDiscount] = useState(0);
+  const [payMethod, setPayMethod] = useState('card');
+
+  const filtered = selCat==='All' ? MENU_ITEMS : MENU_ITEMS.filter(i=>i.cat===selCat);
+  const sub = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const tax = sub*0.085;
+  const svc = sub*0.05;
+  const tipAmt = sub*(tip/100);
+  const disc = sub*(discount/100);
+  const total = sub+tax+svc+tipAmt-disc;
+
+  const addItem = (item) => {
+    setCart(c => {
+      const ex = c.find(x=>x.id===item.id && x.mods.length===0);
+      if(ex) return c.map(x=>x.id===item.id&&x.mods.length===0?{...x,qty:x.qty+1}:x);
+      return [...c,{...item,qty:1,mods:[],notes:''}];
+    });
+  };
+  const removeItem = (idx) => setCart(c=>c.filter((_,i)=>i!==idx));
+  const changeQty = (idx,d) => setCart(c=>c.map((item,i)=>i===idx?{...item,qty:Math.max(1,item.qty+d)}:item));
+
+  const openMod = (item) => {
+    setShowModModal(item);
+    setSelMods({});
+  };
+  const applyMods = () => {
+    if(!showModModal) return;
+    const modList = Object.values(selMods).flat();
+    setCart(c=>[...c,{...showModModal,qty:1,mods:modList,notes:''}]);
+    setShowModModal(null);
+  };
+
+  const catColors = { S:'bg-sky-100 text-sky-700',M:'bg-emerald-100 text-emerald-700',G:'bg-amber-100 text-amber-700',P:'bg-violet-100 text-violet-700',D:'bg-rose-100 text-rose-700',W:'bg-purple-100 text-purple-700',C:'bg-orange-100 text-orange-700',Si:'bg-slate-100 text-slate-600' };
+
+  return (
+    <div className="flex h-full animate-fadeIn">
+      {/* Items Panel */}
+      <div className="flex-1 flex flex-col min-w-0 border-r border-slate-200">
+        {/* Controls */}
+        <div className="bg-white border-b border-slate-200 px-4 py-3 space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="flex bg-slate-100 rounded-lg p-0.5">
+              {['Dine-in','Takeaway','Delivery'].map(t=>(
+                <button key={t} onClick={()=>setOrderType(t)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${orderType===t?'bg-white shadow-sm text-slate-900':'text-slate-500 hover:text-slate-700'}`}>{t}</button>
+              ))}
+            </div>
+            {orderType==='Dine-in' && (
+              <select value={selTable} onChange={e=>setSelTable(e.target.value)}
+                className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                {Object.values(TABLE_DATA).flat().filter(t=>['available','occupied'].includes(t.status)).map(t=>(
+                  <option key={t.id} value={t.id}>{t.name} — {t.seats} seats</option>
+                ))}
+              </select>
+            )}
+            <div className="flex-1"/>
+            <div className="flex bg-amber-50 border border-amber-200 rounded-lg overflow-hidden">
+              {heldOrders.map(h=>(
+                <button key={h.id} onClick={()=>setActiveHeld(h.id)}
+                  className={`px-3 py-1.5 text-xs font-medium transition-colors ${activeHeld===h.id?'bg-amber-500 text-white':'text-amber-700 hover:bg-amber-100'}`}>
+                  {h.id} · {h.table}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {MENU_CATEGORIES.map(c=>(
+              <button key={c} onClick={()=>setSelCat(c)}
+                className={`flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${selCat===c?'bg-slate-900 text-white':'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{c}</button>
+            ))}
+          </div>
+        </div>
+        {/* Items Grid */}
+        <div className="flex-1 overflow-y-auto p-4">
+          <div className="grid grid-cols-3 gap-3">
+            {filtered.map(item=>(
+              <button key={item.id} onClick={()=>openMod(item)}
+                className="bg-white border border-slate-200 rounded-xl p-3 text-left hover:border-emerald-400 hover:shadow-lift transition-all btn-press group">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold mb-2 ${catColors[item.emoji]||'bg-slate-100 text-slate-600'}`}>{item.emoji}</div>
+                <div className="text-sm font-semibold text-slate-900 leading-tight mb-1 group-hover:text-emerald-700 transition-colors">{item.name}</div>
+                <div className="text-xs text-slate-400 leading-tight mb-2 line-clamp-2">{item.desc}</div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold text-slate-900">{fmt(item.price)}</span>
+                  <div className="flex gap-1">
+                    {item.tags.map(t=>(
+                      <span key={t} className={`text-xs px-1.5 rounded font-medium ${t==='veg'?'bg-emerald-50 text-emerald-600':t==='gf'?'bg-amber-50 text-amber-600':''}`}>{t.toUpperCase()}</span>
+                    ))}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Cart Panel */}
+      <div className="w-80 bg-white flex flex-col border-r border-slate-200">
+        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <div className="font-display font-bold text-slate-900 text-sm">Order — {selTable}</div>
+            <div className="text-xs text-slate-400">{orderType} · {cart.length} items</div>
+          </div>
+          <button onClick={()=>setCart([])} className="text-xs text-rose-500 hover:text-rose-700 font-medium">Clear</button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
+          {cart.length===0 && (
+            <div className="flex flex-col items-center justify-center h-32 text-slate-300">
+              <Icon name="receipt" className="w-8 h-8 mb-2"/>
+              <span className="text-sm">Add items to order</span>
+            </div>
+          )}
+          {cart.map((item,idx)=>(
+            <div key={idx} className="bg-slate-50 rounded-xl p-3 group">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold text-slate-900 truncate">{item.name}</div>
+                  {item.mods.length>0 && <div className="text-xs text-emerald-600 mt-0.5">{item.mods.join(', ')}</div>}
+                  {item.notes && <div className="text-xs text-amber-600 mt-0.5 italic">{item.notes}</div>}
+                </div>
+                <button onClick={()=>removeItem(idx)} className="opacity-0 group-hover:opacity-100 text-rose-400 hover:text-rose-600 transition-all"><Icon name="x" className="w-3.5 h-3.5"/></button>
+              </div>
+              <div className="flex items-center justify-between mt-2">
+                <div className="flex items-center gap-2">
+                  <button onClick={()=>changeQty(idx,-1)} className="w-6 h-6 rounded-md bg-white border border-slate-200 flex items-center justify-center hover:bg-slate-100 transition-colors"><Icon name="minus" className="w-3 h-3 text-slate-600"/></button>
+                  <span className="text-sm font-bold text-slate-900 w-4 text-center">{item.qty}</span>
+                  <button onClick={()=>changeQty(idx,1)} className="w-6 h-6 rounded-md bg-white border border-slate-200 flex items-center justify-center hover:bg-slate-100 transition-colors"><Icon name="plus" className="w-3 h-3 text-slate-600"/></button>
+                </div>
+                <span className="text-sm font-bold text-slate-900">{fmt(item.price*item.qty)}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Totals */}
+        <div className="border-t border-slate-100 px-4 py-3 space-y-1.5">
+          <div className="flex justify-between text-sm text-slate-600"><span>Subtotal</span><span>{fmt(sub)}</span></div>
+          <div className="flex justify-between text-sm text-slate-600"><span>Tax (8.5%)</span><span>{fmt(tax)}</span></div>
+          <div className="flex justify-between text-sm text-slate-600"><span>Service (5%)</span><span>{fmt(svc)}</span></div>
+          <div className="flex items-center justify-between text-sm text-slate-600">
+            <span>Tip</span>
+            <div className="flex gap-1">
+              {[0,15,18,20].map(p=>(
+                <button key={p} onClick={()=>setTip(p)} className={`px-1.5 py-0.5 rounded text-xs font-semibold transition-colors ${tip===p?'bg-slate-900 text-white':'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{p}%</button>
+              ))}
+            </div>
+          </div>
+          {discount>0 && <div className="flex justify-between text-sm text-emerald-600"><span>Discount ({discount}%)</span><span>-{fmt(disc)}</span></div>}
+          <div className="flex justify-between font-display font-bold text-slate-900 text-base pt-1 border-t border-slate-100">
+            <span>Total</span><span>{fmt(total)}</span>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="px-3 pb-3 space-y-2">
+          <div className="grid grid-cols-3 gap-2">
+            <button onClick={()=>setDiscount(d=>d===10?0:10)} className={`py-2 rounded-xl text-xs font-semibold transition-colors border ${discount>0?'bg-emerald-50 text-emerald-700 border-emerald-200':'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}`}>10% Off</button>
+            <button onClick={()=>{}} className="py-2 bg-slate-50 border border-slate-200 text-slate-600 rounded-xl text-xs font-semibold hover:bg-slate-100 transition-colors">Hold</button>
+            <button onClick={()=>{}} className="py-2 bg-slate-50 border border-slate-200 text-slate-600 rounded-xl text-xs font-semibold hover:bg-slate-100 transition-colors flex items-center justify-center gap-1">
+              <Icon name="send" className="w-3 h-3"/>Kitchen
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={()=>setShowSplitModal(true)} className="py-2.5 bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-sm font-semibold hover:bg-slate-200 transition-colors flex items-center justify-center gap-1.5">
+              <Icon name="split" className="w-3.5 h-3.5"/>Split
+            </button>
+            <button onClick={()=>setShowPayModal(true)} className="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 btn-press">
+              <Icon name="creditcard" className="w-3.5 h-3.5"/>Pay {fmt(total)}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Modifier Modal */}
+      {showModModal && (
+        <Modal onClose={()=>setShowModModal(null)} title={`Customise — ${showModModal.name}`}>
+          <div className="space-y-5">
+            {Object.entries(MODIFIERS).map(([k,mod])=>(
+              <div key={k}>
+                <div className="font-semibold text-slate-800 text-sm mb-2">{mod.name} {!mod.multi && <span className="text-xs text-slate-400 font-normal">(choose one)</span>}</div>
+                <div className="flex flex-wrap gap-2">
+                  {mod.opts.map(opt=>{
+                    const sel = selMods[k]?.includes(opt);
+                    return (
+                      <button key={opt} onClick={()=>{
+                        setSelMods(prev=>{
+                          const cur = prev[k]||[];
+                          if(mod.multi) return {...prev,[k]:sel?cur.filter(x=>x!==opt):[...cur,opt]};
+                          return {...prev,[k]:sel?[]:[opt]};
+                        });
+                      }} className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-all ${sel?'bg-emerald-600 text-white border-emerald-600':'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:text-emerald-700'}`}>{opt}</button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+            <div>
+              <label className="font-semibold text-slate-800 text-sm block mb-2">Special Instructions</label>
+              <textarea placeholder="e.g. no nuts, extra spicy…" className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none" rows={2}/>
+            </div>
+            <button onClick={applyMods} className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-semibold transition-colors btn-press flex items-center justify-center gap-2">
+              <Icon name="plus" className="w-4 h-4"/>Add to Order
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {/* Pay Modal */}
+      {showPayModal && (
+        <Modal onClose={()=>setShowPayModal(false)} title="Payment">
+          <div className="space-y-4">
+            <div className="bg-slate-50 rounded-xl p-4 text-center">
+              <div className="text-3xl font-display font-bold text-slate-900">{fmt(total)}</div>
+              <div className="text-sm text-slate-500 mt-1">{cart.length} items · Table {selTable}</div>
+            </div>
+            <div>
+              <div className="text-sm font-semibold text-slate-700 mb-2">Payment Method</div>
+              <div className="grid grid-cols-3 gap-2">
+                {[{k:'card',label:'Card',icon:'creditcard'},{k:'cash',label:'Cash',icon:'dollar'},{k:'split',label:'Split',icon:'split'}].map(m=>(
+                  <button key={m.k} onClick={()=>setPayMethod(m.k)}
+                    className={`py-3 rounded-xl border flex flex-col items-center gap-1 text-sm font-semibold transition-all ${payMethod===m.k?'bg-emerald-600 text-white border-emerald-600':'bg-white text-slate-700 border-slate-200 hover:border-emerald-300'}`}>
+                    <Icon name={m.icon} className="w-4 h-4"/>{m.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {payMethod==='cash' && (
+              <div>
+                <label className="text-sm font-semibold text-slate-700 block mb-1">Cash Tendered</label>
+                <input type="number" defaultValue={Math.ceil(total/5)*5} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"/>
+              </div>
+            )}
+            <button onClick={()=>setShowPayModal(false)} className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-semibold transition-colors btn-press">
+              Charge {fmt(total)}
+            </button>
+            <button onClick={()=>setShowPayModal(false)} className="w-full py-2 text-slate-500 text-sm hover:text-slate-700 transition-colors">Cancel</button>
+          </div>
+        </Modal>
+      )}
+
+      {/* Split Modal */}
+      {showSplitModal && (
+        <Modal onClose={()=>setShowSplitModal(false)} title="Split Payment">
+          <div className="space-y-4">
+            <div className="text-sm text-slate-600">Split <strong className="text-slate-900">{fmt(total)}</strong> between:</div>
+            <div className="grid grid-cols-4 gap-2">
+              {[2,3,4,5].map(n=>(
+                <button key={n} className="py-3 border border-slate-200 rounded-xl text-center font-bold text-slate-900 hover:border-emerald-400 hover:bg-emerald-50 transition-all">
+                  <div className="text-lg">{n}</div>
+                  <div className="text-xs text-slate-500 mt-0.5">{fmt(total/n)} ea</div>
+                </button>
+              ))}
+            </div>
+            <div className="text-sm text-slate-500 text-center">Or split by items using drag & drop in full version</div>
+            <button onClick={()=>setShowSplitModal(false)} className="w-full py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-500 transition-colors btn-press">Confirm Split</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+};
+
+// ─── TABLES ──────────────────────────────────────────────────────────────────
+const Tables = () => {
+  const [floor, setFloor] = useState('Main');
+  const [selTable, setSelTable] = useState(null);
+  const statusColors = {
+    available:'border-emerald-400 bg-emerald-50 text-emerald-700',
+    occupied:'border-amber-400 bg-amber-50 text-amber-700',
+    reserved:'border-sky-400 bg-sky-50 text-sky-700',
+    dirty:'border-rose-400 bg-rose-50 text-rose-700',
+  };
+
+  return (
+    <div className="p-6 animate-fadeIn h-full flex flex-col">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex gap-2">
+          {Object.keys(TABLE_DATA).map(f=>(
+            <button key={f} onClick={()=>setFloor(f)}
+              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${floor===f?'bg-slate-900 text-white':'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}>{f}</button>
+          ))}
+        </div>
+        <div className="flex gap-2 items-center">
+          {['available','occupied','reserved','dirty'].map(s=>(
+            <div key={s} className="flex items-center gap-1.5 text-xs text-slate-600">
+              <span className={`w-2.5 h-2.5 rounded-full ${s==='available'?'bg-emerald-400':s==='occupied'?'bg-amber-400':s==='reserved'?'bg-sky-400':'bg-rose-400'}`}/>
+              <span className="capitalize">{s}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex-1 bg-white rounded-xl border border-slate-200 shadow-card relative overflow-hidden" style={{minHeight:420}}>
+        <div className="absolute inset-0 p-6" style={{backgroundImage:'radial-gradient(circle, #e2e8f0 1px, transparent 1px)', backgroundSize:'30px 30px'}}>
+          {TABLE_DATA[floor].map(t => {
+            const isRound = t.shape==='round';
+            const left = `${t.x}%`;
+            const top = `${t.y}%`;
+            const w = t.seats<=2?60:t.seats<=4?80:t.seats<=6?100:120;
+            const h = isRound?w:t.seats<=4?60:t.seats<=6?70:80;
+            return (
+              <button key={t.id} onClick={()=>setSelTable(t)}
+                style={{position:'absolute',left,top,width:w,height:h,transform:'translate(-50%,-50%)'}}
+                className={`table-card border-2 ${statusColors[t.status]} ${isRound?'rounded-full':'rounded-2xl'} flex flex-col items-center justify-center text-center shadow-sm hover:shadow-lift cursor-pointer`}>
+                <div className="font-bold text-xs leading-tight">{t.name}</div>
+                <div className="text-xs opacity-75 leading-tight">{t.seats}p</div>
+                {t.minutes && <div className={`text-xs font-bold mt-0.5 ${t.minutes>30?'text-rose-600':t.minutes>15?'text-amber-600':'text-slate-600'}`}>{t.minutes}m</div>}
+              </button>
+            );
+          })}
+        </div>
+        <div className="absolute bottom-4 left-4 bg-white rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600">
+          <strong>{TABLE_DATA[floor].filter(t=>t.status==='occupied').length}</strong> occupied &nbsp;·&nbsp;
+          <strong>{TABLE_DATA[floor].filter(t=>t.status==='available').length}</strong> available &nbsp;·&nbsp;
+          <strong>{TABLE_DATA[floor].filter(t=>t.status==='reserved').length}</strong> reserved
+        </div>
+      </div>
+
+      {selTable && (
+        <Drawer onClose={()=>setSelTable(null)} title={`${selTable.name} — ${selTable.seats} seats`}>
+          <div className="space-y-4">
+            <div className="flex gap-2 flex-wrap">
+              <StatusBadge status={selTable.status}/>
+              <span className="text-sm text-slate-600">{floor} Floor</span>
+            </div>
+            {selTable.server!=='—' && (
+              <div className="bg-slate-50 rounded-xl p-4 space-y-2">
+                <div className="flex justify-between text-sm"><span className="text-slate-500">Server</span><span className="font-semibold text-slate-900">{selTable.server}</span></div>
+                {selTable.order && <div className="flex justify-between text-sm"><span className="text-slate-500">Order</span><span className="font-mono font-semibold text-slate-900">{selTable.order}</span></div>}
+                {selTable.minutes && <div className="flex justify-between text-sm"><span className="text-slate-500">Seated</span><span className={`font-semibold ${selTable.minutes>30?'text-rose-600':'text-slate-900'}`}>{selTable.minutes} min ago</span></div>}
+              </div>
+            )}
+            {selTable.reservation && (
+              <div className="bg-sky-50 border border-sky-200 rounded-xl p-4 text-sm text-sky-800">
+                <div className="font-semibold mb-1">Upcoming Reservation</div>
+                <div>{selTable.reservation}</div>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                {icon:'transfer',label:'Transfer',color:'text-slate-700'},
+                {icon:'merge',label:'Merge',color:'text-slate-700'},
+                {icon:'split',label:'Split',color:'text-slate-700'},
+                {icon:'edit',label:'Edit Order',color:'text-emerald-700'},
+              ].map(a=>(
+                <button key={a.label} className={`flex items-center justify-center gap-2 py-3 bg-white border border-slate-200 rounded-xl text-sm font-semibold ${a.color} hover:bg-slate-50 transition-colors`}>
+                  <Icon name={a.icon} className="w-4 h-4"/>{a.label}
+                </button>
+              ))}
+            </div>
+            <button onClick={()=>setSelTable(null)} className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-semibold transition-colors btn-press">Open POS for {selTable.name}</button>
+          </div>
+        </Drawer>
+      )}
+    </div>
+  );
+};
+
+// ─── KDS ─────────────────────────────────────────────────────────────────────
+const KDS = () => {
+  const [station, setStation] = useState('All');
+  const stations = ['All','Hot Line','Cold Line','Grill','Bar','Pastry'];
+  const filtered = station==='All' ? KDS_TICKETS : KDS_TICKETS.filter(t=>t.station===station);
+  const lateCount = KDS_TICKETS.filter(t=>t.elapsed>10).length;
+  const watchCount = KDS_TICKETS.filter(t=>t.elapsed>5 && t.elapsed<=10).length;
+  const okCount = KDS_TICKETS.filter(t=>t.elapsed<=5).length;
+  const avgElapsed = Math.round(KDS_TICKETS.reduce((a,t)=>a+t.elapsed,0) / KDS_TICKETS.length);
+
+  const urgencyOf = (e) => e>10 ? 'late' : e>5 ? 'watch' : 'ok';
+  const URG = {
+    ok:    { bar:'bg-emerald-500', text:'text-emerald-400' },
+    watch: { bar:'bg-amber-400',   text:'text-amber-400' },
+    late:  { bar:'bg-rose-500',    text:'text-rose-400' },
+  };
+  const stationChip = (s) => ({
+    'Bar':'bg-violet-500/10 text-violet-300 border-violet-500/25',
+    'Grill':'bg-orange-500/10 text-orange-300 border-orange-500/25',
+    'Hot Line':'bg-rose-500/10 text-rose-300 border-rose-500/25',
+    'Cold Line':'bg-sky-500/10 text-sky-300 border-sky-500/25',
+    'Pastry':'bg-pink-500/10 text-pink-300 border-pink-500/25',
+  }[s] || 'bg-slate-500/10 text-slate-300 border-slate-500/25');
+  const itemDot = (s) => s==='ready' ? 'bg-emerald-400' : s==='late' ? 'bg-rose-500' : s==='cooking' ? 'bg-amber-400' : 'bg-slate-500';
+  const fmtElapsed = (m) => `${String(m).padStart(2,'0')}:00`;
+  const coursesOf = (items) => {
+    const map = {};
+    items.forEach(it => { (map[it.course] = map[it.course] || []).push(it); });
+    return Object.keys(map).sort((a,b)=>a-b).map(c => ({ course:c, items:map[c] }));
+  };
+
+  return (
+    <div className="flex flex-col h-full animate-fadeIn" style={{background:'#0c0f0d'}}>
+      {/* Late alert strip */}
+      {lateCount>0 && (
+        <div className="flex items-center gap-2.5 px-5 py-2 bg-rose-500/10 border-b border-rose-500/25">
+          <Icon name="alert" className="w-4 h-4 text-rose-400 flex-shrink-0"/>
+          <span className="text-rose-300 text-[13px] font-semibold">{lateCount} ticket{lateCount>1?'s':''} over 10 minutes</span>
+          <span className="text-rose-400/70 text-xs hidden sm:inline">— expedite now</span>
+        </div>
+      )}
+
+      {/* Control bar */}
+      <div className="flex items-center gap-3 px-5 py-3 border-b border-white/5 flex-wrap">
+        <div className="flex items-center gap-1 bg-white/5 rounded-lg p-1 flex-wrap">
+          {stations.map(s => {
+            const n = s==='All' ? KDS_TICKETS.length : KDS_TICKETS.filter(t=>t.station===s).length;
+            const isOn = station===s;
+            return (
+              <button key={s} onClick={()=>setStation(s)}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-md text-[13px] font-semibold transition-all btn-press ${isOn?'bg-emerald-600 text-white':'text-slate-400 hover:text-white hover:bg-white/5'}`}>
+                {s}
+                <span className={`font-mono2 text-[11px] px-1.5 py-0.5 rounded ${isOn?'bg-white/20 text-white':'bg-white/5 text-slate-500'}`}>{n}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex-1"/>
+        <div className="flex items-center gap-4 text-xs font-medium text-slate-400 pr-1">
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-sm bg-emerald-500"/>{okCount} on time</span>
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-sm bg-amber-400"/>{watchCount} watch</span>
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-sm bg-rose-500"/>{lateCount} late</span>
+          <span className="text-slate-700">|</span>
+          <span className="flex items-center gap-1.5"><Icon name="clock" className="w-3.5 h-3.5 text-slate-500"/>avg <span className="font-mono2 font-semibold text-slate-200">{avgElapsed}m</span></span>
+        </div>
+      </div>
+
+      {/* Ticket grid — no horizontal scrolling, everything visible at a glance */}
+      <div className="flex-1 overflow-y-auto p-5">
+        {filtered.length===0 ? (
+          <div className="h-full flex flex-col items-center justify-center text-slate-600">
+            <Icon name="check" className="w-8 h-8 mb-3"/>
+            <div className="text-sm font-semibold">All clear — no tickets at this station</div>
+          </div>
+        ) : (
+        <div className="kds-grid">
+          {filtered.map(ticket => {
+            const u = URG[urgencyOf(ticket.elapsed)];
+            const isNew = ticket.elapsed<=2;
+            const groups = coursesOf(ticket.items);
+            return (
+            <div key={ticket.id} className={`kds-ticket relative flex flex-col rounded-xl overflow-hidden border border-white/10 ${urgencyOf(ticket.elapsed)==='late'?'kds-late':''}`} style={{background:'#141816'}}>
+              {/* urgency accent bar */}
+              <div className={`h-1 w-full flex-shrink-0 ${u.bar}`}/>
+
+              {/* ticket header */}
+              <div className="px-4 pt-3 pb-3 border-b border-white/5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-mono2 font-bold text-white text-lg leading-none">{ticket.id}</span>
+                    {isNew && <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/25">New</span>}
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <div className={`font-mono2 font-bold text-[26px] leading-none tabular-nums ${u.text}`}>{fmtElapsed(ticket.elapsed)}</div>
+                    <div className="text-[9px] uppercase tracking-[0.14em] text-slate-500 mt-1">min elapsed</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 mt-3 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/5 border border-white/10 text-[12px] font-bold text-white">
+                    <Icon name="tables" className="w-3.5 h-3.5 text-slate-400"/>{ticket.table}
+                  </span>
+                  <span className={`px-2 py-1 rounded-md border text-[11px] font-bold ${stationChip(ticket.station)}`}>{ticket.station}</span>
+                  <span className="text-[12px] text-slate-400 ml-auto">Server · <span className="text-slate-200 font-semibold">{ticket.server}</span></span>
+                </div>
+              </div>
+
+              {/* items, grouped by course */}
+              <div className="flex-1 px-4 py-1.5 overflow-y-auto">
+                {groups.map((grp, gi) => (
+                  <div key={gi}>
+                    {groups.length>1 && (
+                      <div className="flex items-center gap-2 mt-2.5 mb-0.5">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Course {grp.course}</span>
+                        <div className="flex-1 h-px bg-white/5"/>
+                      </div>
+                    )}
+                    {grp.items.map((item, idx) => (
+                      <div key={idx} className={`flex gap-2.5 py-2.5 ${idx>0?'border-t border-white/5':''}`}>
+                        <span className={`mt-[7px] w-2 h-2 rounded-full flex-shrink-0 ${itemDot(item.status)}`}/>
+                        <div className="min-w-0 flex-1">
+                          <div className={`text-[15px] font-semibold leading-snug ${item.status==='ready'?'text-slate-500 line-through decoration-slate-600':'text-slate-100'}`}>{item.name}</div>
+                          {item.mods.length>0 && (
+                            <div className="mt-1.5 flex flex-wrap gap-1">
+                              {item.mods.map((m, mi) => (
+                                <span key={mi} className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300 border border-amber-400/20">{m}</span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        {item.status==='ready' && <Icon name="check" className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-1"/>}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+
+              {/* actions — big touch targets */}
+              <div className="px-3 py-3 border-t border-white/5 flex gap-2">
+                <button className={`flex-1 h-11 rounded-lg text-sm font-bold tracking-[0.08em] transition-colors btn-press text-white ${urgencyOf(ticket.elapsed)==='late'?'bg-rose-600 hover:bg-rose-500':'bg-emerald-600 hover:bg-emerald-500'}`}>BUMP</button>
+                <button title="Hold ticket" className="w-11 h-11 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center justify-center transition-colors btn-press"><Icon name="clock" className="w-4 h-4"/></button>
+                <button title="Recall ticket" className="w-11 h-11 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center justify-center transition-colors btn-press"><Icon name="refresh" className="w-4 h-4"/></button>
+              </div>
+            </div>
+          );})}
+        </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ─── ORDERS ──────────────────────────────────────────────────────────────────
+const Orders = () => {
+  const [search, setSearch] = useState('');
+  const [filterStatus, setFilterStatus] = useState('All');
+  const filtered = ORDERS_DATA.filter(o => {
+    const matchSearch = o.id.toLowerCase().includes(search.toLowerCase()) || o.table.toLowerCase().includes(search.toLowerCase()) || o.server.toLowerCase().includes(search.toLowerCase());
+    const matchStatus = filterStatus === 'All' || o.status === filterStatus;
+    return matchSearch && matchStatus;
+  });
+
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div className="flex gap-3 flex-1 max-w-md">
+          <div className="relative flex-1">
+            <Icon name="search" className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"/>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search orders by ID, table or server..." className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"/>
+          </div>
+          <select value={filterStatus} onChange={e=>setFilterStatus(e.target.value)} className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="All">All Statuses</option>
+            <option value="new">New</option>
+            <option value="preparing">Preparing</option>
+            <option value="served">Served</option>
+            <option value="paid">Paid</option>
+            <option value="void">Void</option>
+          </select>
+        </div>
+        <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 btn-press">
+          <Icon name="plus" className="w-4 h-4"/> New Order
+        </button>
+      </div>
+
+      <div className="bg-white rounded-xl border border-slate-200 shadow-card overflow-hidden">
+        <table className="w-full text-left text-sm text-slate-600">
+          <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
+            <tr>
+              <th className="px-5 py-3.5">Order ID</th>
+              <th className="px-5 py-3.5">Table / Type</th>
+              <th className="px-5 py-3.5">Server</th>
+              <th className="px-5 py-3.5">Items</th>
+              <th className="px-5 py-3.5">Time</th>
+              <th className="px-5 py-3.5">Status</th>
+              <th className="px-5 py-3.5 text-right">Total</th>
+              <th className="px-5 py-3.5 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {filtered.map(o => (
+              <tr key={o.id} className="hover:bg-slate-50 transition-colors">
+                <td className="px-5 py-3.5 font-mono font-bold text-slate-900">{o.id}</td>
+                <td className="px-5 py-3.5 text-slate-800 font-medium">{o.table !== '—' ? `Table ${o.table}` : o.type}</td>
+                <td className="px-5 py-3.5">{o.server}</td>
+                <td className="px-5 py-3.5">{o.items} items</td>
+                <td className="px-5 py-3.5 text-slate-400 text-xs">{o.time}</td>
+                <td className="px-5 py-3.5"><StatusBadge status={o.status}/></td>
+                <td className="px-5 py-3.5 text-right font-bold text-slate-900">{fmt(o.total)}</td>
+                <td className="px-5 py-3.5 text-center">
+                  <button className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"><Icon name="eye" className="w-4 h-4"/></button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+// ─── RESERVATIONS ────────────────────────────────────────────────────────────
+const Reservations = () => {
+  const [resList, setResList] = useState(RESERVATIONS_DATA);
+
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">Bookings & Reservations</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Manage table bookings and guest special requests</p>
+        </div>
+        <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 btn-press">
+          <Icon name="plus" className="w-4 h-4"/> Add Reservation
+        </button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        {resList.map(res => (
+          <div key={res.id} className="bg-white rounded-xl border border-slate-200 shadow-card p-5 space-y-3 card-hover">
+            <div className="flex justify-between items-start">
+              <div>
+                <h4 className="font-display font-bold text-slate-900 text-base">{res.name}</h4>
+                <div className="text-xs text-slate-400 flex items-center gap-1 mt-0.5"><Icon name="phone" className="w-3 h-3"/>{res.phone}</div>
+              </div>
+              <StatusBadge status={res.status}/>
+            </div>
+            <div className="flex gap-4 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg">
+              <div><span className="text-slate-400">Date:</span> <strong>{res.date}</strong></div>
+              <div><span className="text-slate-400">Time:</span> <strong>{res.time}</strong></div>
+              <div><span className="text-slate-400">Party:</span> <strong>{res.party} guests</strong></div>
+            </div>
+            {res.notes && <div className="text-xs text-amber-700 bg-amber-50 p-2 rounded-md italic">"{res.notes}"</div>}
+            <div className="flex justify-between items-center pt-2 border-t border-slate-100 text-xs">
+              <span className="text-slate-500">Assigned Table: <strong className="text-slate-900">{res.table}</strong></span>
+              <button className="text-emerald-600 hover:text-emerald-700 font-semibold">Seat Guests</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ─── WAITLIST ────────────────────────────────────────────────────────────────
+const Waitlist = () => {
+  const [waitlist, setWaitlist] = useState(WAITLIST_DATA);
+
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">Active Waitlist</h3>
+          <p className="text-xs text-slate-500 mt-0.5">{waitlist.length} parties waiting for available tables</p>
+        </div>
+        <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 btn-press">
+          <Icon name="plus" className="w-4 h-4"/> Add Party
+        </button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        {waitlist.map(w => (
+          <div key={w.id} className="bg-white rounded-xl border border-slate-200 shadow-card p-5 flex items-center justify-between card-hover">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="font-display font-bold text-slate-900 text-base">{w.name} Party</span>
+                <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-semibold">{w.party} Guests</span>
+              </div>
+              <div className="text-xs text-slate-400">Contact: {w.contact} · Added at {w.added}</div>
+              <div className="text-xs text-amber-600 font-medium flex items-center gap-1"><Icon name="clock" className="w-3 h-3"/>Est. Wait: {w.wait} mins</div>
+            </div>
+            <div className="flex flex-col items-end gap-2">
+              <StatusBadge status={w.status}/>
+              <button className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition-colors btn-press">Notify & Seat</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ─── ONLINE ORDERS ───────────────────────────────────────────────────────────
+const OnlineOrders = () => {
+  const [platform, setPlatform] = useState('All');
+  const filtered = platform === 'All' ? ONLINE_ORDERS : ONLINE_ORDERS.filter(o => o.platform === platform);
+
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">Online & Aggregator Orders</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Live sync from UberEats, DoorDash, and Web Online Ordering</p>
+        </div>
+        <div className="flex gap-2">
+          {['All','UberEats','DoorDash','In-house'].map(p => (
+            <button key={p} onClick={()=>setPlatform(p)} className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${platform===p?'bg-slate-900 text-white':'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{p}</button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        {filtered.map(o => (
+          <div key={o.id} className="bg-white rounded-xl border border-slate-200 shadow-card p-5 space-y-3 card-hover">
+            <div className="flex justify-between items-start">
+              <div>
+                <span className="font-mono font-bold text-slate-900">{o.id}</span>
+                <div className="text-xs font-semibold text-emerald-600 mt-0.5">{o.platform}</div>
+              </div>
+              <StatusBadge status={o.status}/>
+            </div>
+            <div className="text-xs text-slate-600 space-y-1 bg-slate-50 p-3 rounded-lg">
+              <div>Address: <strong className="text-slate-800">{o.addr}</strong></div>
+              <div>Driver: <strong className="text-slate-800">{o.driver}</strong></div>
+              <div>ETA: <strong className="text-slate-800">{o.eta}</strong></div>
+            </div>
+            <div className="flex justify-between items-center text-sm font-bold text-slate-900 pt-1">
+              <span>{o.items} items</span>
+              <span>{fmt(o.total)}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ─── DELIVERY ────────────────────────────────────────────────────────────────
+const Delivery = () => {
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">Delivery Tracking & Dispatch</h3>
+          <p className="text-xs text-slate-500 mt-0.5">In-house couriers & live route tracking</p>
+        </div>
+        <span className="text-xs text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full font-semibold border border-emerald-200 flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse2"/> 3 Active Couriers On-Road
+        </span>
+      </div>
+      <div className="bg-slate-900 rounded-xl border border-slate-800 p-8 h-96 flex flex-col items-center justify-center text-center relative overflow-hidden">
+        <div className="absolute inset-0 opacity-20" style={{backgroundImage:'radial-gradient(circle, #38bdf8 1px, transparent 1px)', backgroundSize:'24px 24px'}}/>
+        <Icon name="map" className="w-12 h-12 text-emerald-400 mb-3 animate-pulse2"/>
+        <h4 className="text-white font-display font-bold text-lg">Interactive GPS Dispatch Map</h4>
+        <p className="text-slate-400 text-sm max-w-md mt-1">Tracking active orders, estimated arrival times, and courier locations across the metro district</p>
+      </div>
+    </div>
+  );
+};
+
+// ─── MENU MANAGEMENT ─────────────────────────────────────────────────────────
+const MenuManagement = () => {
+  const [items, setItems] = useState(MENU_ITEMS);
+
+  const toggleAvail = (id) => {
+    setItems(prev => prev.map(i => i.id === id ? { ...i, avail: !i.avail } : i));
+  };
+
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">Menu Management & 86ing</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Toggle dish availability in real-time across POS & Online Channels</p>
+        </div>
+        <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 btn-press">
+          <Icon name="plus" className="w-4 h-4"/> Add Item
+        </button>
+      </div>
+
+      <div className="grid grid-cols-4 gap-4">
+        {items.map(item => (
+          <div key={item.id} className={`bg-white rounded-xl border p-4 space-y-2.5 transition-all ${item.avail ? 'border-slate-200 shadow-card' : 'border-rose-200 bg-rose-50/40'}`}>
+            <div className="flex justify-between items-start">
+              <h4 className="font-display font-bold text-slate-900 text-sm">{item.name}</h4>
+              <span className="text-sm font-bold text-slate-900">{fmt(item.price)}</span>
+            </div>
+            <p className="text-xs text-slate-400 line-clamp-2">{item.desc}</p>
+            <div className="flex justify-between items-center pt-2 border-t border-slate-100">
+              <span className={`text-xs font-semibold ${item.avail ? 'text-emerald-600' : 'text-rose-600'}`}>
+                {item.avail ? 'In Stock' : '86ed / Out'}
+              </span>
+              <button onClick={() => toggleAvail(item.id)} className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors btn-press ${item.avail ? 'bg-rose-50 text-rose-600 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100'}`}>
+                {item.avail ? '86 Dish' : 'Make Available'}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ─── INVENTORY ───────────────────────────────────────────────────────────────
+const Inventory = () => {
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">Inventory & Stock Control</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Ingredient tracking, reorder thresholds & supplier directory</p>
+        </div>
+        <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 btn-press">
+          <Icon name="plus" className="w-4 h-4"/> Create Purchase Order
+        </button>
+      </div>
+
+      <div className="bg-white rounded-xl border border-slate-200 shadow-card overflow-hidden">
+        <table className="w-full text-left text-sm text-slate-600">
+          <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
+            <tr>
+              <th className="px-5 py-3.5">Ingredient Name</th>
+              <th className="px-5 py-3.5">Current Stock</th>
+              <th className="px-5 py-3.5">Min Threshold</th>
+              <th className="px-5 py-3.5">Supplier</th>
+              <th className="px-5 py-3.5">Unit Cost</th>
+              <th className="px-5 py-3.5">Status</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {INVENTORY_DATA.map(inv => (
+              <tr key={inv.id} className="hover:bg-slate-50 transition-colors">
+                <td className="px-5 py-3.5 font-bold text-slate-900">{inv.name}</td>
+                <td className="px-5 py-3.5 font-semibold">{inv.qty} {inv.unit}</td>
+                <td className="px-5 py-3.5 text-slate-400">{inv.threshold} {inv.unit}</td>
+                <td className="px-5 py-3.5">{inv.supplier}</td>
+                <td className="px-5 py-3.5 font-bold text-slate-900">{fmt(inv.cost)}</td>
+                <td className="px-5 py-3.5"><StatusBadge status={inv.status}/></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+// ─── MODIFIERS ───────────────────────────────────────────────────────────────
+const Modifiers = () => {
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">Modifiers & Combos</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Configure cooking temps, side choices, and add-ons</p>
+        </div>
+        <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 btn-press">
+          <Icon name="plus" className="w-4 h-4"/> Add Group
+        </button>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        {Object.entries(MODIFIERS).map(([key, mod]) => (
+          <div key={key} className="bg-white rounded-xl border border-slate-200 shadow-card p-5 space-y-3">
+            <div className="flex justify-between items-center">
+              <h4 className="font-display font-bold text-slate-900 text-base">{mod.name}</h4>
+              <span className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded font-semibold">{mod.multi ? 'Multiple Choice' : 'Single Choice'}</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {mod.opts.map(opt => (
+                <span key={opt} className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700">{opt}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ─── CUSTOMERS ───────────────────────────────────────────────────────────────
+const Customers = () => {
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">Guest Directory & CRM</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Customer profiles, dining history, and dietary preferences</p>
+        </div>
+        <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 btn-press">
+          <Icon name="plus" className="w-4 h-4"/> Add Guest
+        </button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        {CUSTOMERS_DATA.map(c => (
+          <div key={c.id} className="bg-white rounded-xl border border-slate-200 shadow-card p-5 space-y-3 card-hover">
+            <div className="flex justify-between items-start">
+              <div>
+                <h4 className="font-display font-bold text-slate-900 text-base">{c.name}</h4>
+                <div className="text-xs text-slate-400">{c.email}</div>
+              </div>
+              <StatusBadge status={c.tier}/>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-lg text-slate-600">
+              <div>Visits: <strong className="text-slate-900">{c.visits}</strong></div>
+              <div>Lifetime Spend: <strong className="text-slate-900">{fmt(c.spend)}</strong></div>
+            </div>
+            {c.notes && <div className="text-xs text-slate-500 italic bg-amber-50/50 p-2 rounded-md border border-amber-100">"{c.notes}"</div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ─── LOYALTY ─────────────────────────────────────────────────────────────────
+const Loyalty = () => {
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">VIP Loyalty Program</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Reward Tiers & Point Redemptions</p>
+        </div>
+        <span className="text-xs bg-amber-50 text-amber-700 px-3 py-1 rounded-full font-semibold border border-amber-200">1 Point = $1.00 Spent</span>
+      </div>
+
+      <div className="grid grid-cols-4 gap-4">
+        {['Bronze','Silver','Gold','Platinum'].map((t, idx) => (
+          <div key={t} className="bg-white rounded-xl border border-slate-200 shadow-card p-5 text-center space-y-2 card-hover">
+            <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg mx-auto">#{idx+1}</div>
+            <h4 className="font-display font-bold text-slate-900">{t} Tier</h4>
+            <p className="text-xs text-slate-400">Min. Points: {idx * 1000} pts</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ─── MARKETING ───────────────────────────────────────────────────────────────
+const Marketing = () => {
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">Promotions & Promo Codes</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Active marketing campaigns & discount voucher tracking</p>
+        </div>
+        <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 btn-press">
+          <Icon name="plus" className="w-4 h-4"/> Create Promo Code
+        </button>
+      </div>
+
+      <div className="bg-white rounded-xl border border-slate-200 shadow-card overflow-hidden">
+        <table className="w-full text-left text-sm text-slate-600">
+          <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
+            <tr>
+              <th className="px-5 py-3.5">Code</th>
+              <th className="px-5 py-3.5">Type</th>
+              <th className="px-5 py-3.5">Value</th>
+              <th className="px-5 py-3.5">Redemptions</th>
+              <th className="px-5 py-3.5">Revenue Generated</th>
+              <th className="px-5 py-3.5">Status</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {PROMOTIONS_DATA.map(p => (
+              <tr key={p.id} className="hover:bg-slate-50 transition-colors">
+                <td className="px-5 py-3.5 font-mono font-bold text-slate-900">{p.code}</td>
+                <td className="px-5 py-3.5">{p.type}</td>
+                <td className="px-5 py-3.5 font-bold text-slate-900">{p.type==='Percent'?`${p.value}%`:fmt(p.value)}</td>
+                <td className="px-5 py-3.5">{p.uses} / {p.max}</td>
+                <td className="px-5 py-3.5 font-bold text-emerald-600">{fmt(p.revenue)}</td>
+                <td className="px-5 py-3.5"><StatusBadge status={p.status}/></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+// ─── REPORTS ─────────────────────────────────────────────────────────────────
+const Reports = () => {
+  return (
+    <div className="p-6 space-y-6 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">Reports & Sales Analytics</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Financial overview, labor breakdown & revenue performance</p>
+        </div>
+        <button className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 btn-press">
+          <Icon name="download" className="w-4 h-4"/> Export Report
+        </button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-card space-y-2">
+          <div className="text-xs text-slate-400 font-semibold uppercase">Gross Revenue</div>
+          <div className="text-3xl font-display font-bold text-slate-900">$128,450.00</div>
+          <div className="text-xs text-emerald-600 font-medium">+14.2% vs last month</div>
+        </div>
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-card space-y-2">
+          <div className="text-xs text-slate-400 font-semibold uppercase">Net Profit</div>
+          <div className="text-3xl font-display font-bold text-slate-900">$38,120.00</div>
+          <div className="text-xs text-emerald-600 font-medium">29.6% net margin</div>
+        </div>
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-card space-y-2">
+          <div className="text-xs text-slate-400 font-semibold uppercase">Labor Expense</div>
+          <div className="text-3xl font-display font-bold text-slate-900">$24,800.00</div>
+          <div className="text-xs text-amber-600 font-medium">19.3% of total revenue</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── SHIFTS ──────────────────────────────────────────────────────────────────
+const Shifts = () => {
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">Staff Roster & Shifts</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Shift schedules, active clock-ins, and hours worked</p>
+        </div>
+        <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 btn-press">
+          <Icon name="clock" className="w-4 h-4"/> Clock In Staff
+        </button>
+      </div>
+
+      <div className="bg-white rounded-xl border border-slate-200 shadow-card overflow-hidden">
+        <table className="w-full text-left text-sm text-slate-600">
+          <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
+            <tr>
+              <th className="px-5 py-3.5">Employee Name</th>
+              <th className="px-5 py-3.5">Role</th>
+              <th className="px-5 py-3.5">Clock In</th>
+              <th className="px-5 py-3.5">Clock Out</th>
+              <th className="px-5 py-3.5">Hours Worked</th>
+              <th className="px-5 py-3.5">Status</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {SHIFTS_DATA.map(s => (
+              <tr key={s.id} className="hover:bg-slate-50 transition-colors">
+                <td className="px-5 py-3.5 font-bold text-slate-900">{s.name}</td>
+                <td className="px-5 py-3.5">{s.role}</td>
+                <td className="px-5 py-3.5">{s.clockIn}</td>
+                <td className="px-5 py-3.5">{s.clockOut}</td>
+                <td className="px-5 py-3.5 font-semibold text-slate-800">{s.hours}</td>
+                <td className="px-5 py-3.5"><StatusBadge status={s.status}/></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+// ─── PRINTERS ────────────────────────────────────────────────────────────────
+const Printers = () => {
+  return (
+    <div className="p-6 space-y-4 animate-fadeIn">
+      <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-card">
+        <div>
+          <h3 className="font-display font-bold text-slate-900 text-lg">Thermal Printers</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Kitchen, Bar & Front Desk printer network status</p>
+        </div>
+        <button className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 btn-press">
+          <Icon name="plus" className="w-4 h-4"/> Add Printer
+        </button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        {PRINTERS_DATA.map(p => (
+          <div key={p.id} className="bg-white rounded-xl border border-slate-200 shadow-card p-5 space-y-3 card-hover">
+            <div className="flex justify-between items-start">
+              <div>
+                <h4 className="font-display font-bold text-slate-900 text-base">{p.name}</h4>
+                <div className="text-xs text-slate-400">{p.model} ({p.ip})</div>
+              </div>
+              <StatusBadge status={p.status}/>
+            </div>
+            <div className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg">
+              Station: <strong>{p.type}</strong> · Queued Jobs: <strong>{p.jobs}</strong>
+            </div>
+            <button className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors btn-press">Test Print Ticket</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ─── SETTINGS ────────────────────────────────────────────────────────────────
+const Settings = () => {
+  return (
+    <div className="p-6 space-y-6 animate-fadeIn max-w-4xl">
+      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-card space-y-4">
+        <h3 className="font-display font-bold text-slate-900 text-lg">System Configuration</h3>
+        <div className="space-y-4 text-sm divide-y divide-slate-100">
+          <div className="pt-4 flex justify-between items-center">
+            <div>
+              <div className="font-semibold text-slate-900">Restaurant Name</div>
+              <div className="text-xs text-slate-400">Displayed on receipts and customer applications</div>
+            </div>
+            <input defaultValue="Bistro Lumière" className="border border-slate-200 px-3 py-1.5 rounded-lg font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"/>
+          </div>
+          <div className="pt-4 flex justify-between items-center">
+            <div>
+              <div className="font-semibold text-slate-900">Auto-Print Kitchen Tickets</div>
+              <div className="text-xs text-slate-400">Automatically dispatch tickets to KDS/Printers on order creation</div>
+            </div>
+            <input type="checkbox" defaultChecked className="w-4 h-4 accent-emerald-600 cursor-pointer"/>
+          </div>
+          <div className="pt-4 flex justify-between items-center">
+            <div>
+              <div className="font-semibold text-slate-900">Currency & Default Tax Rate</div>
+              <div className="text-xs text-slate-400">Tax applied automatically at POS terminal</div>
+            </div>
+            <div className="flex gap-2">
+              <input defaultValue="USD ($)" className="w-24 border border-slate-200 px-3 py-1.5 rounded-lg font-medium text-slate-800 text-center focus:outline-none focus:ring-2 focus:ring-emerald-500"/>
+              <input defaultValue="8.5%" className="w-20 border border-slate-200 px-3 py-1.5 rounded-lg font-medium text-slate-800 text-center focus:outline-none focus:ring-2 focus:ring-emerald-500"/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── MAIN APP COMPONENT ──────────────────────────────────────────────────────
+const App = () => {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  const titles = {
+    dashboard: 'Dashboard Overview',
+    pos: 'Point of Sale (POS)',
+    tables: 'Floor Plan & Table Map',
+    orders: 'Order History & Status',
+    reservations: 'Reservations & Bookings',
+    waitlist: 'Live Customer Waitlist',
+    kds: 'Kitchen Display System (KDS)',
+    onlineorders: 'Online & Delivery Orders',
+    delivery: 'Delivery Tracking & Fleet',
+    menu: 'Menu Management & 86ing',
+    inventory: 'Inventory & Stock Control',
+    modifiers: 'Modifiers & Combo Groups',
+    customers: 'Customer CRM & Profiles',
+    loyalty: 'VIP Loyalty Program',
+    marketing: 'Promotions & Promo Codes',
+    reports: 'Reports & Business Analytics',
+    shifts: 'Staff Shifts & Timecards',
+    printers: 'Thermal Printers Network',
+    settings: 'System Configuration',
+  };
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'dashboard': return <Dashboard />;
+      case 'pos': return <POS />;
+      case 'tables': return <Tables />;
+      case 'orders': return <Orders />;
+      case 'reservations': return <Reservations />;
+      case 'waitlist': return <Waitlist />;
+      case 'kds': return <KDS />;
+      case 'onlineorders': return <OnlineOrders />;
+      case 'delivery': return <Delivery />;
+      case 'menu': return <MenuManagement />;
+      case 'inventory': return <Inventory />;
+      case 'modifiers': return <Modifiers />;
+      case 'customers': return <Customers />;
+      case 'loyalty': return <Loyalty />;
+      case 'marketing': return <Marketing />;
+      case 'reports': return <Reports />;
+      case 'shifts': return <Shifts />;
+      case 'printers': return <Printers />;
+      case 'settings': return <Settings />;
+      default: return <Dashboard />;
+    }
+  };
+
+  return (
+    <div className="flex h-screen w-screen overflow-hidden" style={{background:'#f4f4f1'}}>
+      <Sidebar active={activeTab} setActive={setActiveTab} collapsed={sidebarCollapsed} />
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        <TopBar title={titles[activeTab] || 'Dashboard'} sidebarCollapsed={sidebarCollapsed} setSidebarCollapsed={setSidebarCollapsed} />
+        <main className="flex-1 overflow-y-auto">
+          {renderContent()}
+        </main>
+      </div>
+    </div>
+  );
+};
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>

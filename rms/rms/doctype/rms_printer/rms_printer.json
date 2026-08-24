@@ -1,0 +1,186 @@
+{
+ "actions": [],
+ "autoname": "format:{outlet} - {printer_name}",
+ "creation": "2026-08-05 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "printer_name",
+  "outlet",
+  "purpose",
+  "kds_station",
+  "is_active",
+  "cb_printer_1",
+  "host",
+  "port",
+  "timeout",
+  "sb_printer_format",
+  "chars_per_line",
+  "codepage",
+  "cb_printer_2",
+  "has_cash_drawer",
+  "drawer_pin"
+ ],
+ "fields": [
+  {
+   "fieldname": "printer_name",
+   "fieldtype": "Data",
+   "label": "Printer Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "outlet",
+   "fieldtype": "Link",
+   "label": "Outlet",
+   "options": "RMS Restaurant Outlet",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "purpose",
+   "fieldtype": "Select",
+   "label": "Purpose",
+   "options": "Receipt\nKitchen",
+   "default": "Receipt",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Receipt printers serve the POS and can hold the cash drawer. Kitchen printers serve one KDS station."
+  },
+  {
+   "fieldname": "kds_station",
+   "fieldtype": "Link",
+   "label": "KDS Station",
+   "options": "RMS KDS Station",
+   "depends_on": "eval:doc.purpose=='Kitchen'",
+   "description": "Chits for this station print here."
+  },
+  {
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1"
+  },
+  {
+   "fieldname": "cb_printer_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "host",
+   "fieldtype": "Data",
+   "label": "Host / IP",
+   "reqd": 1,
+   "description": "Network address of the printer itself, not of the server."
+  },
+  {
+   "fieldname": "port",
+   "fieldtype": "Int",
+   "label": "Port",
+   "default": "9100",
+   "description": "9100 is the standard raw ESC/POS port on network thermal printers."
+  },
+  {
+   "fieldname": "timeout",
+   "fieldtype": "Float",
+   "label": "Timeout (seconds)",
+   "default": "5",
+   "description": "A print must never hang the till. Kept short on purpose."
+  },
+  {
+   "fieldname": "sb_printer_format",
+   "fieldtype": "Section Break",
+   "label": "Paper"
+  },
+  {
+   "fieldname": "chars_per_line",
+   "fieldtype": "Int",
+   "label": "Characters per Line",
+   "default": "48",
+   "description": "48 for 80mm at Font A, 32 for 58mm. Some 80mm heads are 42 — run Test Printer and read the ruler rather than guessing."
+  },
+  {
+   "fieldname": "codepage",
+   "fieldtype": "Data",
+   "label": "Codepage",
+   "default": "cp1252",
+   "description": "Must be a page the head itself can be switched to: cp1252, cp437, cp850, cp1251, cp1256. No ESC/POS page carries Bengali or Devanagari — those names print as '?'."
+  },
+  {
+   "fieldname": "cb_printer_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "has_cash_drawer",
+   "fieldtype": "Check",
+   "label": "Cash Drawer Attached",
+   "depends_on": "eval:doc.purpose=='Receipt'",
+   "description": "Pulse the drawer when a cash payment is taken (FR-19-002)."
+  },
+  {
+   "fieldname": "drawer_pin",
+   "fieldtype": "Select",
+   "label": "Drawer Pin",
+   "options": "2\n5",
+   "default": "2",
+   "depends_on": "has_cash_drawer",
+   "description": "Most tills are wired to pin 2."
+  }
+ ],
+ "links": [],
+ "modified": "2026-08-05 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "RMS",
+ "name": "RMS Printer",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "RMS Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "RMS Cashier",
+   "read": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "RMS Kitchen Staff",
+   "read": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "report": 1,
+   "share": 1
+  }
+ ],
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "printer_name",
+ "track_changes": 1
+}

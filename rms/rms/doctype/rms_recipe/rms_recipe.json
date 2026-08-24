@@ -1,0 +1,181 @@
+{
+ "actions": [],
+ "autoname": "field:menu_item",
+ "creation": "2026-08-04 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "menu_item",
+  "item_name",
+  "is_active",
+  "cb_recipe_1",
+  "serving_uom",
+  "description",
+  "sb_recipe_ing",
+  "ingredients",
+  "sb_recipe_cost",
+  "total_cost",
+  "selling_rate",
+  "cb_recipe_2",
+  "food_cost_percentage",
+  "gross_margin"
+ ],
+ "fields": [
+  {
+   "fieldname": "menu_item",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Menu Item",
+   "options": "Item",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fetch_from": "menu_item.item_name",
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Item Name",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "cb_recipe_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "menu_item.stock_uom",
+   "fetch_if_empty": 1,
+   "fieldname": "serving_uom",
+   "fieldtype": "Link",
+   "label": "Serving UOM",
+   "options": "UOM",
+   "read_only": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Preparation Notes"
+  },
+  {
+   "fieldname": "sb_recipe_ing",
+   "fieldtype": "Section Break",
+   "label": "Ingredients"
+  },
+  {
+   "description": "Quantities are per ONE serving of the menu item.",
+   "fieldname": "ingredients",
+   "fieldtype": "Table",
+   "label": "Ingredients",
+   "options": "RMS Recipe Ingredient",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_recipe_cost",
+   "fieldtype": "Section Break",
+   "label": "Costing"
+  },
+  {
+   "bold": 1,
+   "fieldname": "total_cost",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Ingredient Cost / Serving",
+   "read_only": 1
+  },
+  {
+   "fieldname": "selling_rate",
+   "fieldtype": "Currency",
+   "label": "Selling Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_recipe_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Ingredient cost as a percentage of the selling rate (BG-03).",
+   "fieldname": "food_cost_percentage",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Food Cost %",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gross_margin",
+   "fieldtype": "Currency",
+   "label": "Gross Margin / Serving",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-08-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "RMS",
+ "name": "RMS Recipe",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Cashier",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Waiter",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Kitchen Staff",
+   "share": 1
+  }
+ ],
+ "search_fields": "menu_item,item_name",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -1,0 +1,20 @@
+{
+ "app": "rms",
+ "creation": "2026-08-06 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon": "retail",
+ "icon_type": "Link",
+ "idx": 1,
+ "label": "RMS",
+ "link_to": "RMS",
+ "link_type": "Workspace Sidebar",
+ "modified": "2026-08-06 12:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "RMS",
+ "owner": "Administrator",
+ "restrict_removal": 0,
+ "roles": [],
+ "standard": 1
+}

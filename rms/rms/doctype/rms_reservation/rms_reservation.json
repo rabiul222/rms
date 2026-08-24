@@ -1,0 +1,287 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-08-04 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "outlet",
+  "guest_name",
+  "contact_mobile",
+  "email",
+  "customer",
+  "cb_res_1",
+  "status",
+  "party_size",
+  "reservation_datetime",
+  "duration_minutes",
+  "end_datetime",
+  "sb_res_table",
+  "floor_area",
+  "dining_table",
+  "cb_res_2",
+  "grace_period_minutes",
+  "seated_at",
+  "rms_order",
+  "sb_res_deposit",
+  "deposit_amount",
+  "deposit_received",
+  "cb_res_3",
+  "no_show_fee",
+  "sb_res_notes",
+  "special_requests",
+  "cancellation_reason",
+  "company"
+ ],
+ "fields": [
+  {
+   "default": "RMS-RES-.YYYY.-",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "RMS-RES-.YYYY.-",
+   "print_hide": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "outlet",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Outlet",
+   "options": "RMS Restaurant Outlet",
+   "reqd": 1
+  },
+  {
+   "fieldname": "guest_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Guest Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "contact_mobile",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Mobile",
+   "reqd": 1
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "description": "Optional CRM link, so repeat guests build a history.",
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "cb_res_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nConfirmed\nSeated\nCompleted\nNo Show\nCancelled"
+  },
+  {
+   "default": "2",
+   "fieldname": "party_size",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Party Size",
+   "reqd": 1
+  },
+  {
+   "fieldname": "reservation_datetime",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Reserved For",
+   "reqd": 1
+  },
+  {
+   "default": "90",
+   "fieldname": "duration_minutes",
+   "fieldtype": "Int",
+   "label": "Duration (min)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "end_datetime",
+   "fieldtype": "Datetime",
+   "label": "Ends At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_res_table",
+   "fieldtype": "Section Break",
+   "label": "Seating"
+  },
+  {
+   "fieldname": "floor_area",
+   "fieldtype": "Link",
+   "label": "Preferred Area",
+   "options": "RMS Floor Area"
+  },
+  {
+   "description": "Leave blank to hold the booking without committing a specific table.",
+   "fieldname": "dining_table",
+   "fieldtype": "Link",
+   "label": "Table",
+   "options": "RMS Dining Table"
+  },
+  {
+   "fieldname": "cb_res_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "15",
+   "description": "How long the table is held past the booking time before auto-release (EC-07).",
+   "fieldname": "grace_period_minutes",
+   "fieldtype": "Int",
+   "label": "No-Show Grace (min)"
+  },
+  {
+   "fieldname": "seated_at",
+   "fieldtype": "Datetime",
+   "label": "Seated At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rms_order",
+   "fieldtype": "Link",
+   "label": "Order",
+   "options": "RMS Order",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_res_deposit",
+   "fieldtype": "Section Break",
+   "label": "Deposit"
+  },
+  {
+   "fieldname": "deposit_amount",
+   "fieldtype": "Currency",
+   "label": "Deposit Amount"
+  },
+  {
+   "fieldname": "deposit_received",
+   "fieldtype": "Check",
+   "label": "Deposit Received"
+  },
+  {
+   "fieldname": "cb_res_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "no_show_fee",
+   "fieldtype": "Currency",
+   "label": "No-Show Fee"
+  },
+  {
+   "fieldname": "sb_res_notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "special_requests",
+   "fieldtype": "Small Text",
+   "label": "Special Requests"
+  },
+  {
+   "depends_on": "eval:doc.status=='Cancelled'",
+   "fieldname": "cancellation_reason",
+   "fieldtype": "Small Text",
+   "label": "Cancellation Reason"
+  },
+  {
+   "fetch_from": "outlet.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-08-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "RMS",
+ "name": "RMS Reservation",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Cashier",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Waiter",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Kitchen Staff",
+   "share": 1
+  }
+ ],
+ "search_fields": "guest_name,contact_mobile,reservation_datetime,status",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "guest_name",
+ "track_changes": 1
+}

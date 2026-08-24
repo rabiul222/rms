@@ -1,0 +1,87 @@
+{
+ "actions": [],
+ "creation": "2026-08-04 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "order_item_row",
+  "item_row_idx",
+  "modifier_item",
+  "modifier_name",
+  "qty",
+  "rate",
+  "amount"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "description": "Row name of the RMS Order Item this modifier belongs to. Frappe does not support nested child tables, so modifiers are held flat on the order and joined back by this pointer.",
+   "fieldname": "order_item_row",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Order Item Row",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item_row_idx",
+   "fieldtype": "Int",
+   "label": "Item Row Idx",
+   "read_only": 1
+  },
+  {
+   "columns": 3,
+   "fieldname": "modifier_item",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Modifier Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "modifier_item.item_name",
+   "fieldname": "modifier_name",
+   "fieldtype": "Data",
+   "label": "Modifier Name",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "columns": 1,
+   "default": "1",
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty"
+  },
+  {
+   "columns": 2,
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Rate"
+  },
+  {
+   "allow_on_submit": 1,
+   "columns": 2,
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-08-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "RMS",
+ "name": "RMS Order Item Modifier",
+ "owner": "Administrator",
+ "permissions": [],
+ "quick_entry": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

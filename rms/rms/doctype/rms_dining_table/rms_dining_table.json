@@ -1,0 +1,220 @@
+{
+ "actions": [],
+ "autoname": "format:{outlet} - {table_number}",
+ "creation": "2026-08-04 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "table_number",
+  "floor_area",
+  "outlet",
+  "cb_table_1",
+  "seating_capacity",
+  "shape",
+  "is_active",
+  "sb_table_state",
+  "status",
+  "current_active_order",
+  "cb_table_2",
+  "occupied_since",
+  "current_server",
+  "sb_table_layout",
+  "pos_x",
+  "cb_table_3",
+  "pos_y",
+  "qr_token"
+ ],
+ "fields": [
+  {
+   "fieldname": "table_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Table Number",
+   "reqd": 1
+  },
+  {
+   "fieldname": "floor_area",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Floor Area",
+   "options": "RMS Floor Area",
+   "reqd": 1
+  },
+  {
+   "description": "Denormalised from Floor Area so POS bootstrap is a single query.",
+   "fetch_from": "floor_area.outlet",
+   "fieldname": "outlet",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Outlet",
+   "options": "RMS Restaurant Outlet",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_table_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "4",
+   "fieldname": "seating_capacity",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Seating Capacity"
+  },
+  {
+   "default": "Round",
+   "fieldname": "shape",
+   "fieldtype": "Select",
+   "label": "Shape",
+   "options": "Round\nRectangle\nSquare"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "sb_table_state",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "Available",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Available\nOccupied\nReserved\nBilled\nDirty"
+  },
+  {
+   "fieldname": "current_active_order",
+   "fieldtype": "Link",
+   "label": "Current Active Order",
+   "no_copy": 1,
+   "options": "RMS Order",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_table_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "occupied_since",
+   "fieldtype": "Datetime",
+   "label": "Occupied Since",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "current_server",
+   "fieldtype": "Link",
+   "label": "Current Server",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_table_layout",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Percent offset on the floor plan.",
+   "fieldname": "pos_x",
+   "fieldtype": "Int",
+   "label": "Floor Plan X"
+  },
+  {
+   "fieldname": "cb_table_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Percent offset on the floor plan.",
+   "fieldname": "pos_y",
+   "fieldtype": "Int",
+   "label": "Floor Plan Y"
+  },
+  {
+   "fieldname": "qr_token",
+   "fieldtype": "Data",
+   "label": "QR Token",
+   "read_only": 1,
+   "unique": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "description": "Secret in the table's QR code URL. Anyone holding it can order to this table, so treat it like a key: regenerate if a code is photographed or a menu card is lost."
+  }
+ ],
+ "links": [],
+ "modified": "2026-08-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "RMS",
+ "name": "RMS Dining Table",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Cashier",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Waiter",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Kitchen Staff",
+   "share": 1
+  }
+ ],
+ "search_fields": "floor_area,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "table_number",
+ "track_changes": 1
+}

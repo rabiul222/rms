@@ -1,0 +1,177 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  # Group by ref, not by `github.event.number` — that field is only set on
+  # pull_request, so on push every run shared one empty group and cancelled
+  # its predecessor regardless of branch.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+    name: Server
+
+    services:
+      redis-cache:
+        image: redis:alpine
+        ports:
+          - 13000:6379
+      redis-queue:
+        image: redis:alpine
+        ports:
+          - 11000:6379
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: --health-cmd="mariadb-admin ping" --health-interval=5s --health-timeout=2s --health-retries=3
+
+    steps:
+      - name: Clone
+        uses: actions/checkout@v6
+
+      - name: Find tests
+        run: |
+          echo "Finding tests"
+          grep -rn "def test" > /dev/null
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          check-latest: true
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/*requirements.txt', '**/pyproject.toml', '**/setup.py', '**/setup.cfg') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+            ${{ runner.os }}-
+
+      - name: Get yarn cache directory path
+        id: yarn-cache-dir-path
+        run: 'echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT'
+
+      - uses: actions/cache@v4
+        id: yarn-cache
+        with:
+          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+
+      - name: Install MariaDB Client
+        run: |
+          sudo apt update
+          sudo apt-get install mariadb-client
+
+      - name: Setup
+        run: |
+          pip install frappe-bench
+          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" \
+            --frappe-branch version-16 ~/frappe-bench
+          # Frappe requires utf8mb4 end to end. The server default is not
+          # guaranteed to be, and a site created under latin1 fails later and
+          # obscurely — on the first non-ASCII item name, not at new-site.
+          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
+          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
+
+      - name: Install
+        working-directory: /home/runner/frappe-bench
+        run: |
+          # RMS declares `required_apps = ["frappe/erpnext"]`, but `bench get-app`
+          # does not fetch dependencies (it prints "Ignoring dependencies" and
+          # carries on). Without this line the bench has no erpnext source, and
+          # install-app dies at `import erpnext.hooks` with ModuleNotFoundError.
+          # Both branches are pinned to version-16 to match the dev bench the
+          # tests are actually verified against.
+          bench get-app erpnext --branch version-16
+          bench get-app rms $GITHUB_WORKSPACE
+          bench setup requirements --dev
+          # The Floor Plan is React, bundled by frappe's esbuild from
+          # rms_floor.bundle.jsx. Without the app's own node deps `bench build`
+          # cannot resolve react/react-dom, and the page silently falls back to
+          # the vanilla renderer instead of failing — so install them explicitly.
+          yarn --cwd apps/rms install --frozen-lockfile || yarn --cwd apps/rms install
+          bench new-site --db-root-password root --admin-password admin test_site
+          bench --site test_site install-app erpnext
+          bench --site test_site install-app rms
+          bench build
+        env:
+          CI: 'Yes'
+
+      - name: Run Tests
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench --site test_site set-config allow_tests true
+          bench --site test_site run-tests --app rms
+        env:
+          TYPE: server
+          CI: 'Yes'
+
+      # The Python suite proves the API contracts; the browser suite proves the
+      # screens. It has already caught two defects the API tests structurally
+      # could not — a POS defaulting payment to an unconfigured tender, and a
+      # destroyed `.page-form` that removed the outlet picker. Both were
+      # invisible server-side, so leaving this out of CI means the next one ships.
+
+      - name: Seed demo outlet
+        working-directory: /home/runner/frappe-bench
+        run: bench --site test_site execute rms.tests.seed_demo.seed
+
+      - name: Install Playwright
+        working-directory: /home/runner/frappe-bench/apps/rms/rms/tests/browser
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Start server
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench use test_site
+          nohup bench serve --port 8005 > /home/runner/bench-serve.log 2>&1 &
+          # Poll rather than sleep a fixed amount: cold-start time on a runner
+          # varies enough that any constant is either flaky or wasteful.
+          for _ in $(seq 1 60); do
+            curl -s -o /dev/null http://localhost:8005/login && break
+            sleep 2
+          done
+          curl -sS -o /dev/null -w 'server answered /login with %{http_code}\n' http://localhost:8005/login
+
+      - name: Browser tests
+        working-directory: /home/runner/frappe-bench/apps/rms/rms/tests/browser
+        run: npm run test:ci
+        env:
+          RMS_BASE: http://localhost:8005
+          RMS_USER: Administrator
+          RMS_PASS: admin
+
+      - name: Upload browser screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-screenshots
+          path: /home/runner/frappe-bench/apps/rms/rms/tests/browser/shots/
+          if-no-files-found: ignore
+
+      - name: Server log
+        if: failure()
+        run: tail -100 /home/runner/bench-serve.log

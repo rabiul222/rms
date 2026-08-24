@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RMS — User manual</title>
+<style>
+	/* Self-contained by design: no webfont, no CDN. This page has to render on a
+	   restaurant LAN with the uplink down, which is exactly when it gets opened. */
+	:root {
+		--bg: #ffffff; --fg: #16202c; --muted: #5b6b7c; --line: #e3e8ee;
+		--accent: #0f9d76; --accent-soft: #e8f7f1; --card: #f7f9fb; --note: #fff8e6;
+		--note-line: #e8c766; --code: #eef2f6;
+	}
+	@media (prefers-color-scheme: dark) {
+		:root {
+			--bg: #0e1319; --fg: #e6edf3; --muted: #9aabbb; --line: #24303c;
+			--accent: #32c79b; --accent-soft: #102a22; --card: #151d26; --note: #241f10;
+			--note-line: #6b5a22; --code: #1a2430;
+		}
+	}
+	* { box-sizing: border-box; }
+	body {
+		margin: 0; background: var(--bg); color: var(--fg);
+		font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	}
+	a { color: var(--accent); }
+	.wrap { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 0; }
+	/* --- sidebar --- */
+	.side {
+		position: sticky; top: 0; height: 100vh; overflow-y: auto;
+		border-right: 1px solid var(--line); padding: 22px 18px 60px; background: var(--card);
+	}
+	.brand { font-size: 19px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 2px; }
+	.tagline { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+	#q {
+		width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px;
+		background: var(--bg); color: var(--fg); font-size: 14px; margin-bottom: 16px;
+	}
+	#q:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+	.nav-group { margin-bottom: 14px; }
+	.nav-title {
+		font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+		color: var(--muted); font-weight: 700; margin: 0 0 5px;
+	}
+	.nav-link {
+		display: block; padding: 4px 9px; border-radius: 7px; text-decoration: none;
+		color: var(--fg); font-size: 14px;
+	}
+	.nav-link:hover { background: var(--accent-soft); }
+	.nav-link.active { background: var(--accent); color: #fff; }
+	/* --- content --- */
+	main { padding: 34px 40px 120px; max-width: 900px; }
+	h1 { font-size: 30px; letter-spacing: -.02em; margin: 0 0 6px; }
+	.lede { color: var(--muted); margin: 0 0 10px; }
+	.stats { color: var(--muted); font-size: 13px; margin: 0 0 30px; }
+	h2 {
+		font-size: 23px; letter-spacing: -.01em; margin: 46px 0 6px;
+		padding-top: 22px; border-top: 1px solid var(--line);
+	}
+	.chapter:first-of-type h2 { border-top: 0; padding-top: 0; margin-top: 26px; }
+	.blurb { color: var(--muted); margin: 0 0 22px; }
+	.action {
+		border: 1px solid var(--line); border-radius: 13px; padding: 20px 22px;
+		margin: 0 0 20px; background: var(--card); scroll-margin-top: 18px;
+	}
+	.action header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+	.action h3 { font-size: 18px; margin: 0; letter-spacing: -.01em; }
+	.roles { display: flex; gap: 5px; flex-wrap: wrap; }
+	.role {
+		font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+		background: var(--accent-soft); color: var(--accent);
+	}
+	.summary { color: var(--muted); margin: 5px 0 14px; }
+	.video { margin: 0 0 16px; }
+	.video video {
+		width: 100%; border-radius: 10px; border: 1px solid var(--line);
+		background: #000; display: block;
+	}
+	.video.missing {
+		font-size: 13px; color: var(--muted); padding: 13px 15px;
+		border: 1px dashed var(--line); border-radius: 10px;
+	}
+	.steps { margin: 0; padding-left: 21px; }
+	.steps li { margin: 0 0 6px; }
+	.note {
+		margin: 14px 0 0; padding: 11px 14px; font-size: 14.5px;
+		background: var(--note); border-left: 3px solid var(--note-line); border-radius: 0 8px 8px 0;
+	}
+	code {
+		background: var(--code); padding: 1px 5px; border-radius: 5px;
+		font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+	}
+	.hidden { display: none !important; }
+	.empty { color: var(--muted); padding: 30px 0; }
+	@media (max-width: 900px) {
+		.wrap { grid-template-columns: 1fr; }
+		.side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+		main { padding: 24px 20px 80px; }
+	}
+	@media print {
+		.side { display: none; }
+		.video { display: none; }
+		.action { break-inside: avoid; border-color: #ccc; background: none; }
+	}
+</style>
+</head>
+<body>
+<div class="wrap">
+	<nav class="side">
+		<p class="brand">RMS manual</p>
+		<p class="tagline">Every action, with a recording.</p>
+		<input id="q" type="search" placeholder="Search actions…" autocomplete="off" />
+		<div id="nav">
+			<div class="nav-group">
+				<div class="nav-title">Getting started</div>
+				<a class="nav-link" href="#sign-in" data-id="sign-in">Sign in</a>
+<a class="nav-link" href="#open-workspace" data-id="open-workspace">Open the restaurant screens</a>
+<a class="nav-link" href="#switch-outlet" data-id="switch-outlet">Switch outlet</a>
+			</div>
+
+			<div class="nav-group">
+				<div class="nav-title">Opening and closing the day</div>
+				<a class="nav-link" href="#open-shift" data-id="open-shift">Open a shift</a>
+<a class="nav-link" href="#clock-in" data-id="clock-in">Clock in and out</a>
+<a class="nav-link" href="#whos-on-duty" data-id="whos-on-duty">See who is on duty</a>
+<a class="nav-link" href="#close-shift" data-id="close-shift">Close the shift — Z report</a>
+			</div>
+
+			<div class="nav-group">
+				<div class="nav-title">Taking an order</div>
+				<a class="nav-link" href="#pos-tour" data-id="pos-tour">The POS screen</a>
+<a class="nav-link" href="#add-item" data-id="add-item">Add a dish to the bill</a>
+<a class="nav-link" href="#search-menu" data-id="search-menu">Find a dish</a>
+<a class="nav-link" href="#change-qty" data-id="change-qty">Change a quantity</a>
+<a class="nav-link" href="#remove-line" data-id="remove-line">Remove a line, or clear the bill</a>
+<a class="nav-link" href="#order-type" data-id="order-type">Choose the order type</a>
+<a class="nav-link" href="#select-table" data-id="select-table">Seat the bill at a table</a>
+<a class="nav-link" href="#attach-guest" data-id="attach-guest">Attach a guest to the bill</a>
+<a class="nav-link" href="#send-kitchen" data-id="send-kitchen">Send the order to the kitchen</a>
+<a class="nav-link" href="#add-round" data-id="add-round">Add a second round</a>
+			</div>
+
+			<div class="nav-group">
+				<div class="nav-title">Taking payment</div>
+				<a class="nav-link" href="#pay-cash" data-id="pay-cash">Take a cash payment</a>
+<a class="nav-link" href="#pay-keypad" data-id="pay-keypad">Use the keypad and quick amounts</a>
+<a class="nav-link" href="#pay-split-tender" data-id="pay-split-tender">Split across two payment methods</a>
+<a class="nav-link" href="#redeem-loyalty" data-id="redeem-loyalty">Redeem loyalty points</a>
+<a class="nav-link" href="#print-receipt" data-id="print-receipt">Print the receipt</a>
+<a class="nav-link" href="#split-bill" data-id="split-bill">Split a bill between guests</a>
+<a class="nav-link" href="#void-item" data-id="void-item">Void a line that was already cooked</a>
+			</div>
+
+			<div class="nav-group">
+				<div class="nav-title">The floor plan</div>
+				<a class="nav-link" href="#floor-tour" data-id="floor-tour">Read the floor plan</a>
+<a class="nav-link" href="#table-actions" data-id="table-actions">Act on a table</a>
+<a class="nav-link" href="#transfer-table" data-id="transfer-table">Move a party to another table</a>
+<a class="nav-link" href="#mark-available" data-id="mark-available">Free a table</a>
+<a class="nav-link" href="#arrange-layout" data-id="arrange-layout">Rearrange the room</a>
+<a class="nav-link" href="#new-reservation" data-id="new-reservation">Take a reservation</a>
+<a class="nav-link" href="#reservation-book" data-id="reservation-book">Work the reservation book</a>
+<a class="nav-link" href="#waitlist" data-id="waitlist">Run the waitlist</a>
+<a class="nav-link" href="#print-qr-cards" data-id="print-qr-cards">Print table QR cards</a>
+			</div>
+
+			<div class="nav-group">
+				<div class="nav-title">The kitchen screen</div>
+				<a class="nav-link" href="#kds-tour" data-id="kds-tour">Read the kitchen board</a>
+<a class="nav-link" href="#kds-station-filter" data-id="kds-station-filter">Show one station</a>
+<a class="nav-link" href="#kds-cook-ready-bump" data-id="kds-cook-ready-bump">Work a ticket: start, ready, bump</a>
+<a class="nav-link" href="#kds-reprint-chit" data-id="kds-reprint-chit">Reprint a chit</a>
+			</div>
+
+			<div class="nav-group">
+				<div class="nav-title">Active orders</div>
+				<a class="nav-link" href="#orders-board" data-id="orders-board">See every open bill</a>
+<a class="nav-link" href="#orders-as-report" data-id="orders-as-report">Open the orders list as a report</a>
+<a class="nav-link" href="#guest-qr" data-id="guest-qr">What the guest sees from the table QR</a>
+			</div>
+
+			<div class="nav-group">
+				<div class="nav-title">When the network drops</div>
+				<a class="nav-link" href="#offline-take-order" data-id="offline-take-order">Take an order with no connection</a>
+<a class="nav-link" href="#offline-receipt" data-id="offline-receipt">The provisional receipt</a>
+<a class="nav-link" href="#offline-sync" data-id="offline-sync">Post the queued sales</a>
+			</div>
+
+			<div class="nav-group">
+				<div class="nav-title">Setting the restaurant up</div>
+				<a class="nav-link" href="#create-outlet" data-id="create-outlet">Create an outlet</a>
+<a class="nav-link" href="#create-area-and-table" data-id="create-area-and-table">Add a room and its tables</a>
+<a class="nav-link" href="#create-station" data-id="create-station">Set up a kitchen station</a>
+<a class="nav-link" href="#create-recipe" data-id="create-recipe">Write a recipe</a>
+<a class="nav-link" href="#menu-and-price" data-id="menu-and-price">Put a dish on the menu</a>
+<a class="nav-link" href="#create-printer" data-id="create-printer">Add a printer</a>
+<a class="nav-link" href="#staff-and-tips" data-id="staff-and-tips">Staff shifts and the tip pool</a>
+			</div>
+
+			<div class="nav-group">
+				<div class="nav-title">Reports</div>
+				<a class="nav-link" href="#report-daily-sales" data-id="report-daily-sales">Daily sales summary</a>
+<a class="nav-link" href="#report-menu-engineering" data-id="report-menu-engineering">Menu engineering</a>
+<a class="nav-link" href="#report-stock-variance" data-id="report-stock-variance">Stock variance</a>
+<a class="nav-link" href="#report-void-discount" data-id="report-void-discount">Void and discount audit</a>
+<a class="nav-link" href="#report-active-orders" data-id="report-active-orders">Active orders report</a>
+<a class="nav-link" href="#report-kitchen-display" data-id="report-kitchen-display">Kitchen display report</a>
+<a class="nav-link" href="#report-reorder" data-id="report-reorder">Reorder suggestions</a>
+			</div></div>
+	</nav>
+	<main>
+		<h1>Restaurant Management System</h1>
+		<p class="lede">What every screen does, and how to do each job on it.</p>
+		<p class="stats">57 actions · 57 recordings · built 2026-08-07</p>
+		<div id="content">
+		<section class="chapter" id="sec-start">
+			<h2>Getting started</h2>
+			<p class="blurb">Signing in, finding the restaurant screens, and telling the terminal which outlet it is standing in. Everything else in this manual assumes these three.</p>
+
+		<article class="action" id="sign-in" data-search="sign in reach the desk with the account your manager issued you. open the restaurant's address in the browser. if you land anywhere other than the login form, you are already signed in. type your email address and password. select **login**. you arrive on the desk home screen.">
+			<header>
+				<h3>Sign in</h3>
+				<div class="roles"><span class="role">Everyone</span></div>
+			</header>
+			<p class="summary">Reach the Desk with the account your manager issued you.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/sign-in.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open the restaurant's address in the browser. If you land anywhere other than the login form, you are already signed in.</li><li>Type your email address and password.</li><li>Select <strong>Login</strong>. You arrive on the Desk home screen.</li></ol>
+			<aside class="note">Each person signs in as themselves, not as a shared terminal account. Shift takings, voids and discounts are all recorded against the name that is signed in, so a shared login makes the Z report unauditable.</aside>
+		</article>
+
+		<article class="action" id="open-workspace" data-search="open the restaurant screens find the pos, floor plan, kitchen board and everything else from desk home. on the desk home screen, select the **rms** tile. the rms workspace lists every screen, grouped by job: operations, floor &amp; tables, front of house, setup, staff, costing, menu and reports. select any link to open that screen. your browser's back button returns you here.">
+			<header>
+				<h3>Open the restaurant screens</h3>
+				<div class="roles"><span class="role">Everyone</span></div>
+			</header>
+			<p class="summary">Find the POS, floor plan, kitchen board and everything else from Desk home.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/open-workspace.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>On the Desk home screen, select the <strong>RMS</strong> tile.</li><li>The RMS workspace lists every screen, grouped by job: Operations, Floor &amp; Tables, Front of House, Setup, Staff, Costing, Menu and Reports.</li><li>Select any link to open that screen. Your browser's back button returns you here.</li></ol>
+			<aside class="note">The four screens you will live in — POS, Floor Plan, Kitchen Display and Active Orders — are also reachable directly at <code>/desk/rms-pos</code>, <code>/desk/rms-floor</code>, <code>/desk/rms-kds</code> and <code>/desk/rms-orders</code>. Bookmark the one your role uses on that terminal.</aside>
+		</article>
+
+		<article class="action" id="switch-outlet" data-search="switch outlet point a screen at a different branch. open any of the four restaurant screens. select the outlet name in the top-left of the screen body. choose the branch you are working in. the menu, tables, tickets and takings all reload for that outlet.">
+			<header>
+				<h3>Switch outlet</h3>
+				<div class="roles"><span class="role">Manager</span><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">Point a screen at a different branch.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/switch-outlet.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open any of the four restaurant screens.</li><li>Select the outlet name in the top-left of the screen body.</li><li>Choose the branch you are working in. The menu, tables, tickets and takings all reload for that outlet.</li></ol>
+			<aside class="note"><strong>When the site has only one outlet there is no picker</strong> — the name is shown as plain text instead, because one outlet is not a choice. That is correct behaviour, not a broken control.</aside><aside class="note">Outlet is the boundary for everything: a shift, an order, a table and a ticket all belong to exactly one. Taking an order against the wrong branch posts the sale and the stock movement to the wrong company warehouse.</aside>
+		</article>
+		</section>
+
+		<section class="chapter" id="sec-shift">
+			<h2>Opening and closing the day</h2>
+			<p class="blurb">A till that is not on an open shift cannot take money — Send to Kitchen and Pay are both dead until one is running. Opening declares the float; closing counts it back and records the variance against your name.</p>
+
+		<article class="action" id="open-shift" data-search="open a shift declare the opening float and start taking money on this terminal. open the **pos** screen. with no shift running, the top-right button reads **open shift**. select **open shift**. count the cash drawer and enter the amount as the **opening float cash**. select **open**. the shift number appears beside the screen title and the till goes live.">
+			<header>
+				<h3>Open a shift</h3>
+				<div class="roles"><span class="role">Cashier</span><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Declare the opening float and start taking money on this terminal.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/open-shift.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open the <strong>POS</strong> screen. With no shift running, the top-right button reads <strong>Open Shift</strong>.</li><li>Select <strong>Open Shift</strong>.</li><li>Count the cash drawer and enter the amount as the <strong>Opening Float Cash</strong>.</li><li>Select <strong>Open</strong>. The shift number appears beside the screen title and the till goes live.</li></ol>
+			<aside class="note">The float you declare here is what the Z report reconciles against at the end of the night. Guessing it guarantees a variance that is not a real one.</aside><aside class="note">A shift belongs to one user on one outlet. If a colleague already has a shift open at this outlet under their own login, yours is separate — takings do not merge.</aside>
+		</article>
+
+		<article class="action" id="clock-in" data-search="clock in and out record your own hours against the outlet. on the **pos** screen, open the **⋯** menu at the top right. select **clock in**. check the hourly rate shown and select **clock in** to confirm. at the end of your shift, the same menu offers **clock out**.">
+			<header>
+				<h3>Clock in and out</h3>
+				<div class="roles"><span class="role">Waiter</span><span class="role">Cashier</span><span class="role">Kitchen Staff</span></div>
+			</header>
+			<p class="summary">Record your own hours against the outlet.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/clock-in.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>On the <strong>POS</strong> screen, open the <strong>⋯</strong> menu at the top right.</li><li>Select <strong>Clock In</strong>.</li><li>Check the hourly rate shown and select <strong>Clock In</strong> to confirm.</li><li>At the end of your shift, the same menu offers <strong>Clock Out</strong>.</li></ol>
+			<aside class="note">Clocking in is separate from opening a shift. A shift is a cash drawer; a clock-in is your hours. A waiter who never touches the till still clocks in.</aside><aside class="note">Hours recorded here feed the labour cost line in the prime-cost figures. They do not post payroll — RMS deliberately does not reach into HR.</aside>
+		</article>
+
+		<article class="action" id="whos-on-duty" data-search="see who is on duty check which staff are currently clocked in at this outlet. on the **pos** screen, open the **⋯** menu. select **who's on duty**. the list shows every person clocked in, with their hours so far.">
+			<header>
+				<h3>See who is on duty</h3>
+				<div class="roles"><span class="role">Manager</span><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">Check which staff are currently clocked in at this outlet.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/whos-on-duty.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>On the <strong>POS</strong> screen, open the <strong>⋯</strong> menu.</li><li>Select <strong>Who's On Duty</strong>.</li><li>The list shows every person clocked in, with their hours so far.</li></ol>
+			<aside class="note">This is the fastest way to answer 'who is still here' before closing the shift — an open clock-in left running overnight quietly inflates the labour cost.</aside>
+		</article>
+
+		<article class="action" id="close-shift" data-search="close the shift — z report count the drawer back, record the variance, and lock the shift. settle or void every open bill first. a shift will refuse to close while an order is unsettled. on the **pos** screen, select **close shift** at the top right. the z report shows the expected cash — opening float plus cash takings. count the drawer and enter the real figure as **counted cash**. any difference is shown as the cash variance. add a note explaining it. select **close shift**. the session locks and the variance is posted.">
+			<header>
+				<h3>Close the shift — Z report</h3>
+				<div class="roles"><span class="role">Cashier</span><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Count the drawer back, record the variance, and lock the shift.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/close-shift.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Settle or void every open bill first. A shift will refuse to close while an order is unsettled.</li><li>On the <strong>POS</strong> screen, select <strong>Close Shift</strong> at the top right.</li><li>The Z report shows the expected cash — opening float plus cash takings.</li><li>Count the drawer and enter the real figure as <strong>Counted Cash</strong>.</li><li>Any difference is shown as the cash variance. Add a note explaining it.</li><li>Select <strong>Close Shift</strong>. The session locks and the variance is posted.</li></ol>
+			<aside class="note"><strong>The variance is posted as a journal entry, not just recorded on the session.</strong> A shift closed with a wrong count is a real accounting correction afterwards, so count twice.</aside><aside class="note">Closing is blocked while any order on the shift is still unsettled — that is deliberate, since cash collected against an unposted document is the one thing this system will not allow.</aside>
+		</article>
+		</section>
+
+		<section class="chapter" id="sec-order">
+			<h2>Taking an order</h2>
+			<p class="blurb">The POS is two halves: the menu on the left, the bill on the right. Everything in this section happens on that one screen.</p>
+
+		<article class="action" id="pos-tour" data-search="the pos screen what each part of the till is for. the **outlet name** sits top-left; the shift number beside the title tells you the till is live. the **menu grid** fills the left. each card is a dish, with its price and the count already on the bill. the **order type** strip — dine-in, takeaway, counter, delivery — is above the bill. the **bill** is on the right: the table, the lines, the totals. **send to kitchen** and **pay** are at the foot of the bill.">
+			<header>
+				<h3>The POS screen</h3>
+				<div class="roles"><span class="role">Cashier</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">What each part of the till is for.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/pos-tour.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>The <strong>outlet name</strong> sits top-left; the shift number beside the title tells you the till is live.</li><li>The <strong>menu grid</strong> fills the left. Each card is a dish, with its price and the count already on the bill.</li><li>The <strong>order type</strong> strip — Dine-In, Takeaway, Counter, Delivery — is above the bill.</li><li>The <strong>bill</strong> is on the right: the table, the lines, the totals.</li><li><strong>Send to Kitchen</strong> and <strong>Pay</strong> are at the foot of the bill.</li></ol>
+			<aside class="note">The count on a menu card and the line in the bill are the same number shown twice. Adding the same dish again rolls the quantity up rather than opening a second line.</aside>
+		</article>
+
+		<article class="action" id="add-item" data-search="add a dish to the bill the single most common action on the till. select the dish's card in the menu grid. the line appears in the bill on the right, and the card's count goes up. select the same card again to add another. the line's quantity rolls up — it does not open a second line.">
+			<header>
+				<h3>Add a dish to the bill</h3>
+				<div class="roles"><span class="role">Cashier</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">The single most common action on the till.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/add-item.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Select the dish's card in the menu grid.</li><li>The line appears in the bill on the right, and the card's count goes up.</li><li>Select the same card again to add another. The line's quantity rolls up — it does not open a second line.</li></ol>
+			<aside class="note">Adding a dish does <strong>not</strong> send it to the kitchen. Nothing is cooked until you select Send to Kitchen.</aside>
+		</article>
+
+		<article class="action" id="search-menu" data-search="find a dish search by name, or narrow the grid to one course. type any part of the dish's name into **search menu…**. the grid narrows as you type. or select a group from the dropdown on the left to show one course at a time. the count beside the grid tells you how many dishes are currently shown. clear the search box to bring the whole menu back.">
+			<header>
+				<h3>Find a dish</h3>
+				<div class="roles"><span class="role">Cashier</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">Search by name, or narrow the grid to one course.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/search-menu.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Type any part of the dish's name into <strong>Search menu…</strong>. The grid narrows as you type.</li><li>Or select a group from the dropdown on the left to show one course at a time.</li><li>The count beside the grid tells you how many dishes are currently shown.</li><li>Clear the search box to bring the whole menu back.</li></ol>
+			<aside class="note">Search matches the item name, so a guest asking for 'the chicken one' is a search for <code>chicken</code>, not a scroll.</aside>
+		</article>
+
+		<article class="action" id="change-qty" data-search="change a quantity put the line's count up or down without retyping the order. find the line in the bill. select **+** to add one, or **−** to take one off. taking the last one off removes the line entirely.">
+			<header>
+				<h3>Change a quantity</h3>
+				<div class="roles"><span class="role">Cashier</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">Put the line's count up or down without retyping the order.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/change-qty.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Find the line in the bill.</li><li>Select <strong>+</strong> to add one, or <strong>−</strong> to take one off.</li><li>Taking the last one off removes the line entirely.</li></ol>
+			<aside class="note">The same <strong>+</strong> and <strong>−</strong> appear on the menu card, so you can adjust from whichever side you are already looking at.</aside>
+		</article>
+
+		<article class="action" id="remove-line" data-search="remove a line, or clear the bill take one dish off, or start the whole order again. select the **×** at the end of a line to take that dish off the bill. to abandon the whole order, select **clear** at the top of the bill. confirm. anything already sent to the kitchen stays on the bill — only the un-sent round is cleared.">
+			<header>
+				<h3>Remove a line, or clear the bill</h3>
+				<div class="roles"><span class="role">Cashier</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">Take one dish off, or start the whole order again.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/remove-line.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Select the <strong>×</strong> at the end of a line to take that dish off the bill.</li><li>To abandon the whole order, select <strong>Clear</strong> at the top of the bill.</li><li>Confirm. Anything already sent to the kitchen stays on the bill — only the un-sent round is cleared.</li></ol>
+			<aside class="note"><strong>Clear is not a void.</strong> It discards a bill you have not sent yet. A dish already fired to the kitchen has been cooked, and taking it off is a void with a reason — a different, audited action.</aside>
+		</article>
+
+		<article class="action" id="order-type" data-search="choose the order type dine-in, takeaway, counter or delivery — set before you send. select the type in the strip above the bill. **dine-in** needs a table before it can be sent to the kitchen. **takeaway**, **counter** and **delivery** do not — they can be sent and paid straight away.">
+			<header>
+				<h3>Choose the order type</h3>
+				<div class="roles"><span class="role">Cashier</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">Dine-In, Takeaway, Counter or Delivery — set before you send.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/order-type.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Select the type in the strip above the bill.</li><li><strong>Dine-In</strong> needs a table before it can be sent to the kitchen.</li><li><strong>Takeaway</strong>, <strong>Counter</strong> and <strong>Delivery</strong> do not — they can be sent and paid straight away.</li></ol>
+			<aside class="note">Order type drives more than a label: it decides whether a table is held, whether service charge applies, and how the sale is grouped in the daily summary. Change it before sending, not after.</aside>
+		</article>
+
+		<article class="action" id="select-table" data-search="seat the bill at a table attach a dine-in bill to the table the guests are sitting at. with **dine-in** selected, choose **select table** at the top of the bill. pick the table from the floor plan. the table's number replaces 'no table yet', and the table shows as occupied on the floor screen.">
+			<header>
+				<h3>Seat the bill at a table</h3>
+				<div class="roles"><span class="role">Waiter</span><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">Attach a dine-in bill to the table the guests are sitting at.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/select-table.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>With <strong>Dine-In</strong> selected, choose <strong>Select Table</strong> at the top of the bill.</li><li>Pick the table from the floor plan.</li><li>The table's number replaces 'No table yet', and the table shows as occupied on the floor screen.</li></ol>
+			<aside class="note">The table is held from the moment you seat the bill, not from the moment you send it — so seating early is how you stop two waiters selling the same table.</aside>
+		</article>
+
+		<article class="action" id="attach-guest" data-search="attach a guest to the bill name the customer so loyalty and history follow the sale. select **add guest** at the top of the bill. search for an existing customer, or create one. select **attach**. the guest's name and any loyalty balance appear on the bill.">
+			<header>
+				<h3>Attach a guest to the bill</h3>
+				<div class="roles"><span class="role">Cashier</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">Name the customer so loyalty and history follow the sale.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/attach-guest.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Select <strong>Add Guest</strong> at the top of the bill.</li><li>Search for an existing customer, or create one.</li><li>Select <strong>Attach</strong>. The guest's name and any loyalty balance appear on the bill.</li></ol>
+			<aside class="note">Loyalty points can only be earned or redeemed on a bill that has a guest attached. Attaching after payment is too late — attach before you take the money.</aside>
+		</article>
+
+		<article class="action" id="send-kitchen" data-search="send the order to the kitchen fire the round. this is the point food starts being cooked. check the bill is right — this is the last quiet moment. select **send to kitchen**. the order number is confirmed, and the lines move into the sent part of the bill. tickets appear on the kitchen screen at the station each dish belongs to.">
+			<header>
+				<h3>Send the order to the kitchen</h3>
+				<div class="roles"><span class="role">Cashier</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">Fire the round. This is the point food starts being cooked.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/send-kitchen.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Check the bill is right — this is the last quiet moment.</li><li>Select <strong>Send to Kitchen</strong>.</li><li>The order number is confirmed, and the lines move into the sent part of the bill.</li><li>Tickets appear on the kitchen screen at the station each dish belongs to.</li></ol>
+			<aside class="note"><strong>Sending is not paying.</strong> The bill stays open afterwards so the table can order more; Pay is a separate step.</aside><aside class="note">Only un-sent lines are fired. Sending a second time sends only what you have added since — the kitchen never sees a dish twice.</aside>
+		</article>
+
+		<article class="action" id="add-round" data-search="add a second round a seated table orders more; only the new lines reach the kitchen. open the bill again — from the table on the floor plan, or from **active orders**. the bill opens in 'adding to' mode, with a banner naming the order. add the new dishes exactly as before. select **send to kitchen**. only the new lines are fired; the first round is not cooked twice.">
+			<header>
+				<h3>Add a second round</h3>
+				<div class="roles"><span class="role">Waiter</span><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">A seated table orders more; only the new lines reach the kitchen.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/add-round.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open the bill again — from the table on the floor plan, or from <strong>Active Orders</strong>.</li><li>The bill opens in 'adding to' mode, with a banner naming the order.</li><li>Add the new dishes exactly as before.</li><li>Select <strong>Send to Kitchen</strong>. Only the new lines are fired; the first round is not cooked twice.</li></ol>
+			<aside class="note">The banner at the top of the bill is how you tell an add-on round from a fresh order. If it is not there, you are about to start a <strong>new</strong> bill for the same table.</aside>
+		</article>
+		</section>
+
+		<section class="chapter" id="sec-pay">
+			<h2>Taking payment</h2>
+			<p class="blurb">Payment is one dialog. It carries the amount owed, the tender tiles, a keypad, the change due and — where a guest is attached — their loyalty points. Nothing is posted until you select Take Payment.</p>
+
+		<article class="action" id="pay-cash" data-search="take a cash payment the ordinary sale, end to end. with the bill built, select **pay**. the dialog opens on the amount payable. choose **cash** from the tender tiles. enter what the guest handed over, or select **exact** if they gave the right money. the change due is worked out for you. select **take payment**. the invoice number is confirmed and the receipt is offered.">
+			<header>
+				<h3>Take a cash payment</h3>
+				<div class="roles"><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">The ordinary sale, end to end.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/pay-cash.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>With the bill built, select <strong>Pay</strong>.</li><li>The dialog opens on the amount payable.</li><li>Choose <strong>Cash</strong> from the tender tiles.</li><li>Enter what the guest handed over, or select <strong>Exact</strong> if they gave the right money.</li><li>The change due is worked out for you.</li><li>Select <strong>Take Payment</strong>. The invoice number is confirmed and the receipt is offered.</li></ol>
+			<aside class="note"><strong>Change is calculated, not guessed.</strong> Handing back a figure you worked out in your head is how a drawer comes up short at the Z report.</aside><aside class="note">Nothing is posted until Take Payment. Closing the dialog before then leaves the bill exactly as it was.</aside>
+		</article>
+
+		<article class="action" id="pay-keypad" data-search="use the keypad and quick amounts enter tendered cash without the on-screen keyboard. in the payment dialog, select the tender you are entering against. tap the amount on the **keypad**. or use a **quick amount** — the common notes, plus **exact** for the bill total. **c** clears the entry and starts again.">
+			<header>
+				<h3>Use the keypad and quick amounts</h3>
+				<div class="roles"><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">Enter tendered cash without the on-screen keyboard.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/pay-keypad.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>In the payment dialog, select the tender you are entering against.</li><li>Tap the amount on the <strong>keypad</strong>.</li><li>Or use a <strong>quick amount</strong> — the common notes, plus <strong>Exact</strong> for the bill total.</li><li><strong>C</strong> clears the entry and starts again.</li></ol>
+			<aside class="note">On a touch terminal this is the single biggest speed win on the screen. The keypad exists because cashiers were opening the operating system's on-screen keyboard for every sale.</aside>
+		</article>
+
+		<article class="action" id="pay-split-tender" data-search="split across two payment methods part cash, part card, on one bill. open the payment dialog as usual. enter the cash amount against **cash**. enter the remainder against the card tender. the dialog will not settle until the amounts cover the bill. select **take payment**. both tenders are recorded against the one invoice.">
+			<header>
+				<h3>Split across two payment methods</h3>
+				<div class="roles"><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">Part cash, part card, on one bill.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/pay-split-tender.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open the payment dialog as usual.</li><li>Enter the cash amount against <strong>Cash</strong>.</li><li>Enter the remainder against the card tender.</li><li>The dialog will not settle until the amounts cover the bill.</li><li>Select <strong>Take Payment</strong>. Both tenders are recorded against the one invoice.</li></ol>
+			<aside class="note">This is one invoice with two payment lines — not two sales. Splitting the <em>bill</em> between guests is a different action; see <strong>Split a bill</strong>.</aside>
+		</article>
+
+		<article class="action" id="redeem-loyalty" data-search="redeem loyalty points put a member's points against the bill. attach the guest to the bill **before** opening payment. open the payment dialog. a **redeem points** field appears with the balance and the cap for this bill. enter the points to redeem. the amount owed falls. enter any remaining balance against a tender and select **take payment**.">
+			<header>
+				<h3>Redeem loyalty points</h3>
+				<div class="roles"><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">Put a member's points against the bill.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/redeem-loyalty.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Attach the guest to the bill <strong>before</strong> opening payment.</li><li>Open the payment dialog. A <strong>Redeem Points</strong> field appears with the balance and the cap for this bill.</li><li>Enter the points to redeem. The amount owed falls.</li><li>Enter any remaining balance against a tender and select <strong>Take Payment</strong>.</li></ol>
+			<aside class="note">The field only appears for a guest who is enrolled and has redeemable points. No field means no points — not a fault.</aside><aside class="note">Points can cover a bill outright, in which case there is no tender at all.</aside>
+		</article>
+
+		<article class="action" id="print-receipt" data-search="print the receipt give the guest their paper, or print it again. after **take payment**, the confirmation offers **print receipt**. select it to send the slip to the till printer. **print again** reprints the same receipt if the paper jammed or the guest wants a second copy.">
+			<header>
+				<h3>Print the receipt</h3>
+				<div class="roles"><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">Give the guest their paper, or print it again.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/print-receipt.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>After <strong>Take Payment</strong>, the confirmation offers <strong>Print Receipt</strong>.</li><li>Select it to send the slip to the till printer.</li><li><strong>Print Again</strong> reprints the same receipt if the paper jammed or the guest wants a second copy.</li></ol>
+			<aside class="note">Receipts print server-side over the network to the printer configured for this outlet. If nothing comes out, the bench cannot reach the printer's address — that is a setup problem, not a till problem. See OPERATIONS §7.</aside><aside class="note">Item names print in English. No thermal printer code page carries Bengali or Devanagari script.</aside>
+		</article>
+
+		<article class="action" id="split-bill" data-search="split a bill between guests move some lines onto their own bill, so each party pays separately. open the seated bill from **active orders** or the floor plan. select **split**. tick the lines moving onto the new bill. select **split**. a new bill number is created for those lines; the rest stay on the original. each bill is then paid on its own.">
+			<header>
+				<h3>Split a bill between guests</h3>
+				<div class="roles"><span class="role">Cashier</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">Move some lines onto their own bill, so each party pays separately.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/split-bill.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open the seated bill from <strong>Active Orders</strong> or the floor plan.</li><li>Select <strong>Split</strong>.</li><li>Tick the lines moving onto the new bill.</li><li>Select <strong>Split</strong>. A new bill number is created for those lines; the rest stay on the original.</li><li>Each bill is then paid on its own.</li></ol>
+			<aside class="note"><strong>A split makes a second bill, not a part-payment.</strong> Both settle to their own invoice. There is deliberately no half-paid order anywhere in the system — cash against an unposted document is the one thing this will not do.</aside><aside class="note">The table is only released when the <strong>last</strong> of the sibling bills is paid.</aside><aside class="note">A split share has no offline path. Split bills need the server.</aside>
+		</article>
+
+		<article class="action" id="void-item" data-search="void a line that was already cooked take a fired dish off the bill, with a reason on the record. open the bill and find the line that has already been sent. void the line and choose a reason. the line stays on the order, marked void, and drops out of the total.">
+			<header>
+				<h3>Void a line that was already cooked</h3>
+				<div class="roles"><span class="role">Manager</span><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">Take a fired dish off the bill, with a reason on the record.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/void-item.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open the bill and find the line that has already been sent.</li><li>Void the line and choose a reason.</li><li>The line stays on the order, marked void, and drops out of the total.</li></ol>
+			<aside class="note"><strong>A void is audited; clearing an un-sent cart is not.</strong> Every void lands in the <em>RMS Void and Discount Audit</em> report with the reason and the name of whoever did it.</aside><aside class="note">Voiding does not un-cook the food or reverse the stock movement. The ingredients were issued when the dish was fired.</aside>
+		</article>
+		</section>
+
+		<section class="chapter" id="sec-floor">
+			<h2>The floor plan</h2>
+			<p class="blurb">A live picture of the room: who is sitting where, which bills are open, and which tables are free. It is also where reservations and the waitlist live.</p>
+
+		<article class="action" id="floor-tour" data-search="read the floor plan what the colours and numbers on each table mean. each shape is a table, drawn where it stands in the room. the legend names the states: **free**, **occupied**, **reserved**. an occupied table shows its guest count and the number of open bills. switch areas — terrace, main room — from the tabs.">
+			<header>
+				<h3>Read the floor plan</h3>
+				<div class="roles"><span class="role">Waiter</span><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">What the colours and numbers on each table mean.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/floor-tour.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Each shape is a table, drawn where it stands in the room.</li><li>The legend names the states: <strong>Free</strong>, <strong>Occupied</strong>, <strong>Reserved</strong>.</li><li>An occupied table shows its guest count and the number of open bills.</li><li>Switch areas — terrace, main room — from the tabs.</li></ol>
+			<aside class="note">A table shows as occupied from the moment a bill is seated at it, not from the moment food is sent. That is what stops two waiters selling the same table.</aside>
+		</article>
+
+		<article class="action" id="table-actions" data-search="act on a table open the bill, add a round, take payment, or free the table. select any table to open its action sheet. **open order** takes you to the bill on the pos. **add items** opens the same bill ready for a new round. **pay bill** goes straight to payment. **mark available** frees a table nobody is sitting at. **move to** transfers the party to another table.">
+			<header>
+				<h3>Act on a table</h3>
+				<div class="roles"><span class="role">Waiter</span><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">Open the bill, add a round, take payment, or free the table.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/table-actions.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Select any table to open its action sheet.</li><li><strong>Open Order</strong> takes you to the bill on the POS.</li><li><strong>Add Items</strong> opens the same bill ready for a new round.</li><li><strong>Pay Bill</strong> goes straight to payment.</li><li><strong>Mark Available</strong> frees a table nobody is sitting at.</li><li><strong>Move To</strong> transfers the party to another table.</li></ol>
+			<aside class="note">The actions offered change with the table's state. A free table offers reservations and seating; an occupied one offers the bill.</aside>
+		</article>
+
+		<article class="action" id="transfer-table" data-search="move a party to another table carry the open bill across to a different table. select the table the guests are leaving. choose **move to**. pick the destination table from the free ones offered. select **transfer**. the bill, its kitchen tickets and the guest count all move.">
+			<header>
+				<h3>Move a party to another table</h3>
+				<div class="roles"><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">Carry the open bill across to a different table.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/transfer-table.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Select the table the guests are leaving.</li><li>Choose <strong>Move To</strong>.</li><li>Pick the destination table from the free ones offered.</li><li>Select <strong>Transfer</strong>. The bill, its kitchen tickets and the guest count all move.</li></ol>
+			<aside class="note">Only free tables are offered as a destination — merging two parties onto one table is a different action.</aside><aside class="note">The kitchen tickets follow the bill, so chits already at the pass stay correct.</aside>
+		</article>
+
+		<article class="action" id="mark-available" data-search="free a table put a table back into service after the party has gone. select the table. choose **mark available**. the table turns free and can be seated again.">
+			<header>
+				<h3>Free a table</h3>
+				<div class="roles"><span class="role">Waiter</span><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Put a table back into service after the party has gone.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/mark-available.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Select the table.</li><li>Choose <strong>Mark Available</strong>.</li><li>The table turns free and can be seated again.</li></ol>
+			<aside class="note">A table with an unpaid bill on it should be settled, not marked available — freeing it does not settle the money.</aside>
+		</article>
+
+		<article class="action" id="arrange-layout" data-search="rearrange the room drag tables to match how the room is really laid out. select **arrange** in the toolbar. drag tables to their real positions. select **done**. the layout is saved for everyone.">
+			<header>
+				<h3>Rearrange the room</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Drag tables to match how the room is really laid out.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/arrange-layout.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Select <strong>Arrange</strong> in the toolbar.</li><li>Drag tables to their real positions.</li><li>Select <strong>Done</strong>. The layout is saved for everyone.</li></ol>
+			<aside class="note">The layout is shared, not per-terminal. Moving a table here moves it on every screen in the building.</aside>
+		</article>
+
+		<article class="action" id="new-reservation" data-search="take a reservation book a table for a named party at a time. select a free table, then **reserve table**. or use **reservation book** from the **⋯** menu. enter the guest's name, mobile, party size and time. set how long you are holding the table for. select **book**. the table shows as reserved from that time.">
+			<header>
+				<h3>Take a reservation</h3>
+				<div class="roles"><span class="role">Manager</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">Book a table for a named party at a time.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/new-reservation.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Select a free table, then <strong>Reserve Table</strong>. Or use <strong>Reservation Book</strong> from the <strong>⋯</strong> menu.</li><li>Enter the guest's name, mobile, party size and time.</li><li>Set how long you are holding the table for.</li><li>Select <strong>Book</strong>. The table shows as reserved from that time.</li></ol>
+			<aside class="note">A reservation holds the table for the duration you set. Overrunning bookings are what turn a full book into a queue at the door, so set the duration honestly.</aside>
+		</article>
+
+		<article class="action" id="reservation-book" data-search="work the reservation book see today's bookings, seat them, or cancel them. open the **⋯** menu on the floor plan and select **reservation book**. today's bookings are listed by time. **guest seated** turns the booking into an occupied table. **cancel reservation** releases the table, with a reason.">
+			<header>
+				<h3>Work the reservation book</h3>
+				<div class="roles"><span class="role">Manager</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">See today's bookings, seat them, or cancel them.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/reservation-book.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open the <strong>⋯</strong> menu on the floor plan and select <strong>Reservation Book</strong>.</li><li>Today's bookings are listed by time.</li><li><strong>Guest seated</strong> turns the booking into an occupied table.</li><li><strong>Cancel Reservation</strong> releases the table, with a reason.</li></ol>
+			<aside class="note">Seating from the book is what links the booking to the bill. Seating the party by hand instead leaves the reservation showing as still waiting.</aside>
+		</article>
+
+		<article class="action" id="waitlist" data-search="run the waitlist take walk-ins when the room is full, and call them back. select **waitlist** in the floor plan toolbar. select **add to waitlist**, then enter the guest's name, party size and a quoted wait. when a table frees, **notify** messages the guest. seat them from the waitlist so the entry closes.">
+			<header>
+				<h3>Run the waitlist</h3>
+				<div class="roles"><span class="role">Manager</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">Take walk-ins when the room is full, and call them back.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/waitlist.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Select <strong>Waitlist</strong> in the floor plan toolbar.</li><li>Select <strong>Add to Waitlist</strong>, then enter the guest's name, party size and a quoted wait.</li><li>When a table frees, <strong>Notify</strong> messages the guest.</li><li>Seat them from the waitlist so the entry closes.</li></ol>
+			<aside class="note">The quoted wait is what the guest was told, not an estimate the system made. It is kept so you can see how honest the front desk's quotes were.</aside>
+		</article>
+
+		<article class="action" id="print-qr-cards" data-search="print table qr cards produce the cards guests scan to see the menu at their table. open the **⋯** menu on the floor plan. select **print qr cards**. a printable sheet is built with one card per table. print it and stand one card on each table.">
+			<header>
+				<h3>Print table QR cards</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Produce the cards guests scan to see the menu at their table.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/print-qr-cards.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open the <strong>⋯</strong> menu on the floor plan.</li><li>Select <strong>Print QR Cards</strong>.</li><li>A printable sheet is built with one card per table.</li><li>Print it and stand one card on each table.</li></ol>
+			<aside class="note"><strong>Allow popups for the site</strong> or the sheet never appears — the browser blocks the print window silently.</aside><aside class="note">Each card carries that table's own token. Cards are not interchangeable between tables.</aside>
+		</article>
+		</section>
+
+		<section class="chapter" id="sec-kitchen">
+			<h2>The kitchen screen</h2>
+			<p class="blurb">The Kitchen Display is a work queue. Tickets arrive as orders are fired, age visibly while they wait, and leave when the dish goes to the pass.</p>
+
+		<article class="action" id="kds-tour" data-search="read the kitchen board what a ticket shows and what its colour means. each card is one order's work for this station. the clock on a ticket counts up from the moment it was fired. a ticket **warns at five minutes** and goes **critical at ten**. the connection dot shows the board is receiving new tickets.">
+			<header>
+				<h3>Read the kitchen board</h3>
+				<div class="roles"><span class="role">Kitchen Staff</span><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">What a ticket shows and what its colour means.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/kds-tour.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Each card is one order's work for this station.</li><li>The clock on a ticket counts up from the moment it was fired.</li><li>A ticket <strong>warns at five minutes</strong> and goes <strong>critical at ten</strong>.</li><li>The connection dot shows the board is receiving new tickets.</li></ol>
+			<aside class="note">The board updates by itself. If the live connection drops it falls back to polling rather than going blind — a kitchen screen that silently stops updating is worse than a slow one.</aside>
+		</article>
+
+		<article class="action" id="kds-station-filter" data-search="show one station narrow the board to the section you are working. select a station chip along the top — grill, fry, bar, and so on. the board shows only tickets for that station. **all stations** brings everything back.">
+			<header>
+				<h3>Show one station</h3>
+				<div class="roles"><span class="role">Kitchen Staff</span></div>
+			</header>
+			<p class="summary">Narrow the board to the section you are working.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/kds-station-filter.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Select a station chip along the top — grill, fry, bar, and so on.</li><li>The board shows only tickets for that station.</li><li><strong>All Stations</strong> brings everything back.</li></ol>
+			<aside class="note">Which dishes reach which station is set up on the station record, by item group. A dish in no station's groups appears on every board.</aside>
+		</article>
+
+		<article class="action" id="kds-cook-ready-bump" data-search="work a ticket: start, ready, bump the three states every ticket moves through. select **start cooking** when you pick the ticket up. it moves to *preparing*. select **mark ready** when the dish is plated. it moves to *ready*. select **bump** when it leaves for the table. the ticket clears the board.">
+			<header>
+				<h3>Work a ticket: start, ready, bump</h3>
+				<div class="roles"><span class="role">Kitchen Staff</span></div>
+			</header>
+			<p class="summary">The three states every ticket moves through.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/kds-cook-ready-bump.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Select <strong>Start Cooking</strong> when you pick the ticket up. It moves to <em>Preparing</em>.</li><li>Select <strong>Mark Ready</strong> when the dish is plated. It moves to <em>Ready</em>.</li><li>Select <strong>Bump</strong> when it leaves for the table. The ticket clears the board.</li></ol>
+			<aside class="note">Bumping is what stops the board filling up. A ticket left at <em>Ready</em> keeps ageing and keeps taking space.</aside><aside class="note">The states are per ticket, not per order — a starter can be bumped while the main is still cooking.</aside>
+		</article>
+
+		<article class="action" id="kds-reprint-chit" data-search="reprint a chit get the paper ticket again when it is lost or unreadable. find the ticket on the board. select **reprint chit**. the chit is sent to the station's printer.">
+			<header>
+				<h3>Reprint a chit</h3>
+				<div class="roles"><span class="role">Kitchen Staff</span><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Get the paper ticket again when it is lost or unreadable.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/kds-reprint-chit.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Find the ticket on the board.</li><li>Select <strong>Reprint chit</strong>.</li><li>The chit is sent to the station's printer.</li></ol>
+			<aside class="note">If the station printer cannot be reached, the browser's print dialog opens instead so the chit can still be produced. That fallback is deliberate — a kitchen must not lose a ticket to a network fault.</aside>
+		</article>
+		</section>
+
+		<section class="chapter" id="sec-orders">
+			<h2>Active orders</h2>
+			<p class="blurb">Every bill currently open at the outlet, on one board — what is owed, how long it has been running, and the three things you can do to it.</p>
+
+		<article class="action" id="orders-board" data-search="see every open bill the board of everything unsettled, with actions on each row. open **active orders**. each card is an open bill: its number, table, age and amount owed. **add** reopens the bill on the pos for another round. **pay** goes straight to payment. **split** moves lines onto a second bill.">
+			<header>
+				<h3>See every open bill</h3>
+				<div class="roles"><span class="role">Cashier</span><span class="role">Manager</span><span class="role">Waiter</span></div>
+			</header>
+			<p class="summary">The board of everything unsettled, with actions on each row.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/orders-board.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open <strong>Active Orders</strong>.</li><li>Each card is an open bill: its number, table, age and amount owed.</li><li><strong>Add</strong> reopens the bill on the POS for another round.</li><li><strong>Pay</strong> goes straight to payment.</li><li><strong>Split</strong> moves lines onto a second bill.</li></ol>
+			<aside class="note">This is the screen to check before closing a shift. A shift will not close while any bill here is still unsettled.</aside>
+		</article>
+
+		<article class="action" id="orders-as-report" data-search="open the orders list as a report move from the live board to a filterable, exportable list. on **active orders**, open the **⋯** menu. select **open as report**. the same orders open as the *rms active orders* report, where they can be filtered, sorted and exported.">
+			<header>
+				<h3>Open the orders list as a report</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Move from the live board to a filterable, exportable list.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/orders-as-report.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>On <strong>Active Orders</strong>, open the <strong>⋯</strong> menu.</li><li>Select <strong>Open as Report</strong>.</li><li>The same orders open as the <em>RMS Active Orders</em> report, where they can be filtered, sorted and exported.</li></ol>
+			<aside class="note">The board is for service; the report is for questions. Use the report when you need a date range or a column the board does not show.</aside>
+		</article>
+
+		<article class="action" id="guest-qr" data-search="what the guest sees from the table qr the read-only menu and running bill a guest reaches by scanning. a guest scans the qr card standing on their table. they see the outlet's menu, and — once a bill is open — what is on it. the page is read-only. guests cannot order or pay from it.">
+			<header>
+				<h3>What the guest sees from the table QR</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">The read-only menu and running bill a guest reaches by scanning.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/guest-qr.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>A guest scans the QR card standing on their table.</li><li>They see the outlet's menu, and — once a bill is open — what is on it.</li><li>The page is read-only. Guests cannot order or pay from it.</li></ol>
+			<aside class="note">Each card's token is tied to one table. A card moved to a different table shows the wrong bill, so keep them where they belong.</aside>
+		</article>
+		</section>
+
+		<section class="chapter" id="sec-offline">
+			<h2>When the network drops</h2>
+			<p class="blurb">Service does not stop because the uplink did. A loaded till keeps taking orders, queues them on the terminal, gives the guest paper, and posts everything when the connection returns.</p>
+
+		<article class="action" id="offline-take-order" data-search="take an order with no connection keep selling while the network is down. carry on exactly as normal — build the bill and take payment. when the connection is gone, the till shows **offline** with a count of what is queued. the sale is stored on this terminal, with its tender. the guest is given a provisional slip.">
+			<header>
+				<h3>Take an order with no connection</h3>
+				<div class="roles"><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">Keep selling while the network is down.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/offline-take-order.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Carry on exactly as normal — build the bill and take payment.</li><li>When the connection is gone, the till shows <strong>Offline</strong> with a count of what is queued.</li><li>The sale is stored on this terminal, with its tender.</li><li>The guest is given a provisional slip.</li></ol>
+			<aside class="note"><strong>Do not reload the page while offline.</strong> A loaded till keeps working, but a hard refresh cannot fetch the app again and gives a blank screen. This is the single most important rule during an outage.</aside><aside class="note">Offline orders are <strong>not</strong> stock- or price-checked until they post. A dish sold offline that had run out will still post when the connection returns.</aside>
+		</article>
+
+		<article class="action" id="offline-receipt" data-search="the provisional receipt what the guest is handed when there is no invoice number yet. a slip prints as soon as the offline sale is taken. it is marked **provisional / not a tax invoice**. it carries the sale's reference key instead of an invoice number, because none exists yet. when the sale posts, the real receipt can be printed.">
+			<header>
+				<h3>The provisional receipt</h3>
+				<div class="roles"><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">What the guest is handed when there is no invoice number yet.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/offline-receipt.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>A slip prints as soon as the offline sale is taken.</li><li>It is marked <strong>PROVISIONAL / NOT A TAX INVOICE</strong>.</li><li>It carries the sale's reference key instead of an invoice number, because none exists yet.</li><li>When the sale posts, the real receipt can be printed.</li></ol>
+			<aside class="note">A guest who pays during an outage still gets paper — that is the point. The slip is proof of payment, not a tax document.</aside><aside class="note">The slip is printed by the browser, not the thermal printer's own command set. With the server unreachable there is no other route to paper.</aside>
+		</article>
+
+		<article class="action" id="offline-sync" data-search="post the queued sales what happens when the connection comes back. reconnect the terminal. the queued sales post themselves, in the order they were taken. the **offline** marker clears once the queue is empty. each sale's real invoice is now available, and the full receipt can be printed.">
+			<header>
+				<h3>Post the queued sales</h3>
+				<div class="roles"><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">What happens when the connection comes back.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/offline-sync.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Reconnect the terminal.</li><li>The queued sales post themselves, in the order they were taken.</li><li>The <strong>Offline</strong> marker clears once the queue is empty.</li><li>Each sale's real invoice is now available, and the full receipt can be printed.</li></ol>
+			<aside class="note">Replaying is safe to repeat. Every queued sale carries a key that stops it posting twice, so a sync that half-finished can simply be run again.</aside><aside class="note">If a queued sale fails a genuine business check on the way in — not a network fault — it stays in the queue and is reported rather than silently dropped.</aside>
+		</article>
+		</section>
+
+		<section class="chapter" id="sec-setup">
+			<h2>Setting the restaurant up</h2>
+			<p class="blurb">The back office: outlets, rooms, tables, stations, recipes, menu prices and printers. Most of this is done once, by a manager, before the doors open.</p>
+
+		<article class="action" id="create-outlet" data-search="create an outlet the branch itself — the boundary everything else hangs off. open **rms restaurant outlet** and create a new one. name the outlet and choose its **company**. set the **warehouse** stock is issued from, and the **pos profile** that governs tender and taxes. set the currency and, if you levy one, the service charge and the account it posts to. save.">
+			<header>
+				<h3>Create an outlet</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">The branch itself — the boundary everything else hangs off.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/create-outlet.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open <strong>RMS Restaurant Outlet</strong> and create a new one.</li><li>Name the outlet and choose its <strong>company</strong>.</li><li>Set the <strong>warehouse</strong> stock is issued from, and the <strong>POS profile</strong> that governs tender and taxes.</li><li>Set the currency and, if you levy one, the service charge and the account it posts to.</li><li>Save.</li></ol>
+			<aside class="note"><strong>An outlet that applies a service charge must name the account it posts to.</strong> Without it, every settlement fails at the last step with an error that names neither the outlet nor the charge.</aside><aside class="note">The outlet is the tenancy boundary: tables, shifts, orders and tickets all belong to exactly one, and staff only see the outlets they are permitted.</aside>
+		</article>
+
+		<article class="action" id="create-area-and-table" data-search="add a room and its tables describe the floor so the floor plan can draw it. create an **rms floor area** for each room — main room, terrace, private dining. create an **rms dining table** for each table, giving it a number, its seats and its area. open the floor plan and use **arrange** to drag the tables into their real positions.">
+			<header>
+				<h3>Add a room and its tables</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Describe the floor so the floor plan can draw it.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/create-area-and-table.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Create an <strong>RMS Floor Area</strong> for each room — main room, terrace, private dining.</li><li>Create an <strong>RMS Dining Table</strong> for each table, giving it a number, its seats and its area.</li><li>Open the floor plan and use <strong>Arrange</strong> to drag the tables into their real positions.</li></ol>
+			<aside class="note">Table numbers are what staff say out loud. Match the numbers already painted on the tables rather than inventing a new scheme.</aside>
+		</article>
+
+		<article class="action" id="create-station" data-search="set up a kitchen station decide which dishes appear on which kitchen screen. create an **rms kds station** — grill, fry, bar, cold. add the **item groups** that station cooks. save. tickets for dishes in those groups now appear on that station's board.">
+			<header>
+				<h3>Set up a kitchen station</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Decide which dishes appear on which kitchen screen.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/create-station.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Create an <strong>RMS KDS Station</strong> — grill, fry, bar, cold.</li><li>Add the <strong>item groups</strong> that station cooks.</li><li>Save. Tickets for dishes in those groups now appear on that station's board.</li></ol>
+			<aside class="note">A dish whose item group belongs to no station appears on <strong>every</strong> board. That is the safe failure — better every chef sees it than none do — but it is untidy, so cover the whole menu.</aside>
+		</article>
+
+		<article class="action" id="create-recipe" data-search="write a recipe tell the system what a dish consumes, so stock and food cost follow sales. create an **rms recipe** for the menu item. add each ingredient with the quantity one portion uses. set a **wastage percentage** where trim and spill are real. save. selling the dish now issues its ingredients from the outlet's warehouse.">
+			<header>
+				<h3>Write a recipe</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Tell the system what a dish consumes, so stock and food cost follow sales.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/create-recipe.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Create an <strong>RMS Recipe</strong> for the menu item.</li><li>Add each ingredient with the quantity one portion uses.</li><li>Set a <strong>wastage percentage</strong> where trim and spill are real.</li><li>Save. Selling the dish now issues its ingredients from the outlet's warehouse.</li></ol>
+			<aside class="note"><strong>No recipe means no stock movement and no food cost.</strong> The dish still sells; it just never depletes anything, and it shows as pure margin in menu engineering. That is the most common reason variance reports look wrong.</aside><aside class="note">Wastage is applied on top of the recipe quantity, so enter the yield, not the purchase weight.</aside>
+		</article>
+
+		<article class="action" id="menu-and-price" data-search="put a dish on the menu the item, its group, its picture and its price. create the dish as an **item**, in the item group that decides its kitchen station. attach a picture — the pos grid is much faster to work with photographs than initials. create an **item price** against the price list the outlet uses. the dish appears in the pos menu grid immediately.">
+			<header>
+				<h3>Put a dish on the menu</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">The item, its group, its picture and its price.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/menu-and-price.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Create the dish as an <strong>Item</strong>, in the item group that decides its kitchen station.</li><li>Attach a picture — the POS grid is much faster to work with photographs than initials.</li><li>Create an <strong>Item Price</strong> against the price list the outlet uses.</li><li>The dish appears in the POS menu grid immediately.</li></ol>
+			<aside class="note"><strong>A dish with no price on the outlet's price list will not appear on the till.</strong> It is the first thing to check when a new item is missing from the grid.</aside><aside class="note">Item group does double duty: it groups the menu on the till <em>and</em> routes the ticket to a kitchen station.</aside>
+		</article>
+
+		<article class="action" id="create-printer" data-search="add a printer point receipts and kitchen chits at real hardware. create an **rms printer** for the outlet. give it the printer's **network address** and its purpose — receipt or kitchen. for a kitchen printer, name the station it stands at. set the character code page the printer is switched to. save.">
+			<header>
+				<h3>Add a printer</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Point receipts and kitchen chits at real hardware.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/create-printer.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Create an <strong>RMS Printer</strong> for the outlet.</li><li>Give it the printer's <strong>network address</strong> and its purpose — receipt or kitchen.</li><li>For a kitchen printer, name the station it stands at.</li><li>Set the character code page the printer is switched to.</li><li>Save.</li></ol>
+			<aside class="note"><strong>The server must be able to reach the printer's address.</strong> Printing is done by the server over the network, not by the browser — so a site hosted away from the restaurant cannot print at all, and the only symptom is a timeout in the error log.</aside><aside class="note">Exactly one active printer is allowed per role at an outlet. A second is refused at save, which also means two tills in one outlet is not supported.</aside><aside class="note">Bengali and Devanagari cannot be printed. Thermal printers have no code page for those scripts, so printed dish names must be in English.</aside>
+		</article>
+
+		<article class="action" id="staff-and-tips" data-search="staff shifts and the tip pool recorded hours, and sharing the tips out against them. **rms staff shift** holds each clock-in and clock-out, with the hourly rate that applied. create an **rms tip pool** for the period you are sharing out. distribute it. each person's share is worked out from the hours they were on.">
+			<header>
+				<h3>Staff shifts and the tip pool</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Recorded hours, and sharing the tips out against them.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/staff-and-tips.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li><strong>RMS Staff Shift</strong> holds each clock-in and clock-out, with the hourly rate that applied.</li><li>Create an <strong>RMS Tip Pool</strong> for the period you are sharing out.</li><li>Distribute it. Each person's share is worked out from the hours they were on.</li></ol>
+			<aside class="note">RMS records hours and shares tips. It deliberately does <strong>not</strong> run payroll, attendance or leave — a site that needs those installs an HR app alongside.</aside>
+		</article>
+		</section>
+
+		<section class="chapter" id="sec-reports">
+			<h2>Reports</h2>
+			<p class="blurb">Seven reports answer the questions a restaurant actually asks: what did we take, what makes money, where did the stock go, what was given away, and what needs ordering.</p>
+
+		<article class="action" id="report-daily-sales" data-search="daily sales summary what the outlet took, by day and by tender. open **rms daily sales summary** from the workspace. set the outlet and the date range. read the takings broken down by tender and order type. export with the menu at the top right if you need it elsewhere.">
+			<header>
+				<h3>Daily sales summary</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">What the outlet took, by day and by tender.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/report-daily-sales.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open <strong>RMS Daily Sales Summary</strong> from the workspace.</li><li>Set the outlet and the date range.</li><li>Read the takings broken down by tender and order type.</li><li>Export with the menu at the top right if you need it elsewhere.</li></ol>
+			<aside class="note">This is the report to reconcile against the Z report. A difference between them is a shift that was closed with a miscount, not a missing sale.</aside>
+		</article>
+
+		<article class="action" id="report-menu-engineering" data-search="menu engineering which dishes earn their place on the menu. open **rms menu engineering**. each dish is placed by how well it sells against how much it makes. use it to decide what to promote, reprice, rework or remove.">
+			<header>
+				<h3>Menu engineering</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Which dishes earn their place on the menu.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/report-menu-engineering.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open <strong>RMS Menu Engineering</strong>.</li><li>Each dish is placed by how well it sells against how much it makes.</li><li>Use it to decide what to promote, reprice, rework or remove.</li></ol>
+			<aside class="note"><strong>A dish with no recipe shows as pure margin</strong> and will look like your best performer. Check the recipe before acting on a surprising result — see <em>Write a recipe</em>.</aside>
+		</article>
+
+		<article class="action" id="report-stock-variance" data-search="stock variance what the recipes say you used against what actually left the store. open **rms stock variance**. set the outlet and the period. compare theoretical usage with actual movement. investigate the largest gaps first — they are portioning, wastage or loss.">
+			<header>
+				<h3>Stock variance</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">What the recipes say you used against what actually left the store.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/report-stock-variance.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open <strong>RMS Stock Variance</strong>.</li><li>Set the outlet and the period.</li><li>Compare theoretical usage with actual movement.</li><li>Investigate the largest gaps first — they are portioning, wastage or loss.</li></ol>
+			<aside class="note">This report is the reason recipes and wastage percentages have to be honest. Garbage in the recipe makes every variance line meaningless.</aside>
+		</article>
+
+		<article class="action" id="report-void-discount" data-search="void and discount audit everything taken off a bill, and who took it off. open **rms void and discount audit**. set the outlet and period. every void and discount is listed with its reason and the staff member responsible.">
+			<header>
+				<h3>Void and discount audit</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Everything taken off a bill, and who took it off.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/report-void-discount.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open <strong>RMS Void and Discount Audit</strong>.</li><li>Set the outlet and period.</li><li>Every void and discount is listed with its reason and the staff member responsible.</li></ol>
+			<aside class="note">This is the control report. Read it regularly rather than after a suspicion — a pattern is only visible over weeks.</aside>
+		</article>
+
+		<article class="action" id="report-active-orders" data-search="active orders report the open bills, as a filterable list rather than a board. open **rms active orders**. filter by outlet, table or age. use it before closing a shift to find what is still unsettled.">
+			<header>
+				<h3>Active orders report</h3>
+				<div class="roles"><span class="role">Manager</span><span class="role">Cashier</span></div>
+			</header>
+			<p class="summary">The open bills, as a filterable list rather than a board.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/report-active-orders.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open <strong>RMS Active Orders</strong>.</li><li>Filter by outlet, table or age.</li><li>Use it before closing a shift to find what is still unsettled.</li></ol>
+			<aside class="note">The same data as the Active Orders board. The board is for service; this is for questions.</aside>
+		</article>
+
+		<article class="action" id="report-kitchen-display" data-search="kitchen display report ticket history and how long the kitchen took. open **rms kitchen display**. set the outlet and period. read the tickets with their timings to see where service slowed.">
+			<header>
+				<h3>Kitchen display report</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">Ticket history and how long the kitchen took.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/report-kitchen-display.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open <strong>RMS Kitchen Display</strong>.</li><li>Set the outlet and period.</li><li>Read the tickets with their timings to see where service slowed.</li></ol>
+			<aside class="note">The live board only shows what is still open. This is where you look at what already went out.</aside>
+		</article>
+
+		<article class="action" id="report-reorder" data-search="reorder suggestions what to buy, based on what you have been selling. open **rms reorder suggestions**. set the outlet. work down the suggested quantities when placing the order.">
+			<header>
+				<h3>Reorder suggestions</h3>
+				<div class="roles"><span class="role">Manager</span></div>
+			</header>
+			<p class="summary">What to buy, based on what you have been selling.</p>
+			<div class="video">
+				<video preload="metadata" controls playsinline
+					src="/assets/rms/manual/videos/report-reorder.webm#t=0.1"></video>
+			</div>
+			<ol class="steps"><li>Open <strong>RMS Reorder Suggestions</strong>.</li><li>Set the outlet.</li><li>Work down the suggested quantities when placing the order.</li></ol>
+			<aside class="note">Suggestions come from recipe consumption against stock on hand, so they are only as good as the recipes behind them.</aside>
+		</article>
+		</section></div>
+		<p class="empty hidden" id="empty">Nothing matches that search.</p>
+	</main>
+</div>
+<script>
+	// Search filters whole actions; a section with nothing left hides with them.
+	var q = document.getElementById("q");
+	var actions = Array.prototype.slice.call(document.querySelectorAll(".action"));
+	var chapters = Array.prototype.slice.call(document.querySelectorAll(".chapter"));
+	var links = Array.prototype.slice.call(document.querySelectorAll(".nav-link"));
+	var empty = document.getElementById("empty");
+
+	q.addEventListener("input", function () {
+		var term = q.value.trim().toLowerCase();
+		var shown = 0;
+		actions.forEach(function (a) {
+			var hit = !term || a.dataset.search.indexOf(term) !== -1;
+			a.classList.toggle("hidden", !hit);
+			if (hit) shown++;
+		});
+		chapters.forEach(function (c) {
+			var any = c.querySelector(".action:not(.hidden)");
+			c.classList.toggle("hidden", !any);
+		});
+		links.forEach(function (l) {
+			var el = document.getElementById(l.dataset.id);
+			l.classList.toggle("hidden", el ? el.classList.contains("hidden") : false);
+		});
+		empty.classList.toggle("hidden", shown > 0);
+	});
+
+	// Highlight the action currently on screen, and never play two clips at once.
+	var seen = new Map();
+	var io = new IntersectionObserver(function (entries) {
+		entries.forEach(function (e) { seen.set(e.target.id, e.intersectionRatio); });
+		var best = null, bestRatio = 0;
+		seen.forEach(function (r, id) { if (r > bestRatio) { bestRatio = r; best = id; } });
+		links.forEach(function (l) { l.classList.toggle("active", l.dataset.id === best); });
+	}, { rootMargin: "-15% 0px -70% 0px", threshold: [0, 0.25, 0.5, 1] });
+	actions.forEach(function (a) { io.observe(a); });
+
+	document.addEventListener("play", function (e) {
+		document.querySelectorAll("video").forEach(function (v) {
+			if (v !== e.target) v.pause();
+		});
+	}, true);
+</script>
+</body>
+</html>

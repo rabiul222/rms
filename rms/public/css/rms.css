@@ -1,0 +1,1534 @@
+/* RMS Desk pages — POS, KDS, Floor Plan.
+ *
+ * Design system ported from the Mise prototype (rms/www/mise-restaurant-os.html):
+ * emerald brand ramp, slate neutrals, three-tier shadows, generous rounding.
+ *
+ * Three deliberate deviations from that prototype, each with a reason:
+ *
+ *   1. NO WEBFONTS. The prototype pulls Inter/Sora/JetBrains Mono from Google Fonts.
+ *      A POS terminal runs on a restaurant LAN and has to keep working when the
+ *      uplink drops — a webfont that fails mid-service reflows every price on the
+ *      screen. Frappe already ships Inter, so `--font-stack` gives us the body face
+ *      for free; the display treatment is weight + negative tracking instead of Sora.
+ *   2. TOUCH-FIRST SIZING. Everything interactive is >= 44px. The prototype was
+ *      designed at desktop cursor sizes; staff use fingers, quickly, sometimes wet.
+ *   3. DARK DESK IS SUPPORTED. The prototype is light-only. These screens are
+ *      surfaced explicitly rather than inheriting, so a cashier on a dark desk theme
+ *      still gets legible contrast rather than half-inverted cards.
+ *
+ * Status hues stay explicit everywhere — they carry meaning, so they must not drift
+ * with the theme.
+ */
+
+:root {
+	/* brand — teal ramp, unified with the React bundles (teal-600/700).
+	   The legacy emerald ramp and the bundles' hardcoded teal used to disagree:
+	   the same action was green on a legacy fallback and teal on React. One ramp
+	   now drives both, so a page that flips renderer mid-release does not change
+	   colour in front of staff. */
+	--rms-brand-50: #f0fdfa;
+	--rms-brand-100: #ccfbf1;
+	--rms-brand-200: #99f6e4;
+	--rms-brand-400: #2dd4bf;
+	--rms-brand-500: #14b8a6;
+	--rms-brand-600: #0d9488;
+	--rms-brand-700: #0f766e;
+	--rms-brand-900: #134e4a;
+
+	/* neutrals — tailwind slate */
+	--rms-slate-50: #f8fafc;
+	--rms-slate-100: #f1f5f9;
+	--rms-slate-200: #e2e8f0;
+	--rms-slate-300: #cbd5e1;
+	--rms-slate-400: #94a3b8;
+	--rms-slate-500: #64748b;
+	--rms-slate-600: #475569;
+	--rms-slate-700: #334155;
+	--rms-slate-800: #1e293b;
+	--rms-slate-900: #0f172a;
+
+	/* surfaces, indirected so the dark block below can repoint them */
+	--rms-surface: #ffffff;
+	--rms-surface-sunken: var(--rms-slate-50);
+	--rms-surface-raised: #ffffff;
+	--rms-border: var(--rms-slate-200);
+	--rms-border-strong: var(--rms-slate-300);
+	--rms-text: var(--rms-slate-900);
+	--rms-text-soft: var(--rms-slate-500);
+	--rms-text-faint: var(--rms-slate-400);
+
+	/* status — meaning-bearing, never themed away. `available` rides the brand
+	   teal rather than a separate green: the floor's furniture palette, the
+	   React bundles and this file all read "free table" as the same hue. */
+	--rms-available: #0d9488;
+	--rms-occupied: #ea580c;
+	--rms-reserved: #6d6dcb;
+	--rms-billed: #2563eb;
+	--rms-dirty: #94a3b8;
+
+	--rms-shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+	--rms-shadow-lift: 0 4px 16px -2px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+	--rms-shadow-modal: 0 20px 60px -10px rgba(0, 0, 0, 0.18);
+
+	--rms-radius: 12px;
+	--rms-radius-lg: 16px;
+	--rms-radius-pill: 999px;
+
+	/* the smallest a finger should ever have to hit */
+	--rms-touch: 44px;
+}
+
+[data-theme="dark"] {
+	--rms-surface: var(--rms-slate-800);
+	--rms-surface-sunken: var(--rms-slate-900);
+	--rms-surface-raised: #24334a;
+	--rms-border: #33455f;
+	--rms-border-strong: #43587a;
+	--rms-text: #f8fafc;
+	--rms-text-soft: var(--rms-slate-400);
+	--rms-text-faint: var(--rms-slate-500);
+	--rms-shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
+	--rms-shadow-lift: 0 4px 16px -2px rgba(0, 0, 0, 0.5);
+}
+
+.rms-pos,
+.rms-kds,
+.rms-floor {
+	color: var(--rms-text);
+}
+
+/* Display type: the prototype's Sora, approximated with tracking and weight so we
+   do not ship a webfont onto a terminal that may be offline. */
+.rms-pos-legacy .rms-cart-title,
+.rms-stat-value,
+.rms-ticket-clock,
+.rms-pos-legacy .rms-total-row.rms-grand,
+.rms-pay-total b {
+	letter-spacing: -0.02em;
+	font-weight: 700;
+}
+
+.rms-empty {
+	padding: 48px 32px;
+	text-align: center;
+	color: var(--rms-text-faint);
+	font-size: 14px;
+}
+
+.rms-blocker {
+	padding: 64px 48px;
+	text-align: center;
+}
+
+.rms-blocker-action {
+	margin-top: 16px;
+}
+
+/* ------------------------------------------------------------------- POS -- */
+
+/* Fill the viewport. The old grid sat content in the top-left and left half the
+   screen blank, which reads as an unfinished page on a 1440x900 terminal. */
+.rms-pos-legacy .rms-pos-shell {
+	display: grid;
+	grid-template-columns: 1fr 380px;
+	gap: 16px;
+	align-items: stretch;
+	height: calc(100vh - 130px);
+	min-height: 520px;
+}
+
+@media (max-width: 992px) {
+	.rms-pos-legacy .rms-pos-shell {
+		grid-template-columns: 1fr;
+		height: auto;
+	}
+}
+
+.rms-pos-legacy .rms-pos-left,
+.rms-pos-legacy .rms-pos-right {
+	background: var(--rms-surface);
+	border: 1px solid var(--rms-border);
+	border-radius: var(--rms-radius-lg);
+	box-shadow: var(--rms-shadow-card);
+	padding: 16px;
+	display: flex;
+	flex-direction: column;
+	min-height: 0; /* so the inner scroll areas actually scroll */
+}
+
+.rms-pos-legacy .rms-pos-right {
+	padding: 0;
+}
+
+.rms-pos-legacy .rms-pos-toolbar {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-bottom: 12px;
+}
+
+.rms-pos-legacy .rms-order-types,
+.rms-pos-legacy .rms-group-bar,
+.rms-station-bar,
+.rms-area-bar {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.rms-pos-legacy .rms-group-bar,
+.rms-station-bar,
+.rms-area-bar {
+	margin: 0 0 14px;
+	overflow-x: auto;
+	padding-bottom: 4px;
+	flex-wrap: nowrap;
+	scrollbar-width: thin;
+}
+
+/* Segmented controls — order type, category, area.
+   Frappe renders these as .btn, so we override rather than fight it.
+
+   .rms-station-chip used to ride along here as a chip shared with the KDS. The KDS is
+   React now and styles its station chips with Tailwind, so the name survives only as a
+   test hook and these rules would fight the utilities rather than help them. The floor
+   plan's .rms-area-chip is still jQuery and still needs them. */
+.rms-pos-legacy .rms-order-type,
+.rms-pos-legacy .rms-group-chip,
+.rms-area-chip {
+	min-height: var(--rms-touch);
+	padding: 0 18px;
+	border-radius: var(--rms-radius-pill);
+	border: 1px solid var(--rms-border);
+	background: var(--rms-surface);
+	color: var(--rms-text-soft);
+	font-size: 14px;
+	font-weight: 600;
+	white-space: nowrap;
+	transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.rms-pos-legacy .rms-order-type:hover,
+.rms-pos-legacy .rms-group-chip:hover,
+.rms-area-chip:hover {
+	background: var(--rms-brand-50);
+	border-color: var(--rms-brand-200);
+	color: var(--rms-brand-700);
+}
+
+.rms-pos-legacy .rms-order-type.btn-primary,
+.rms-pos-legacy .rms-group-chip.btn-primary,
+.rms-area-chip.btn-primary,
+.rms-pos-legacy .rms-order-type.active,
+.rms-pos-legacy .rms-group-chip.active,
+.rms-area-chip.active {
+	background: var(--rms-brand-600);
+	border-color: var(--rms-brand-600);
+	color: #fff;
+	box-shadow: var(--rms-shadow-card);
+}
+
+.rms-area-count {
+	opacity: 0.75;
+	font-size: 12px;
+	margin-left: 4px;
+}
+
+.rms-pos-legacy .rms-pos-search,
+.rms-pos-legacy .rms-item-search {
+	margin-bottom: 12px;
+}
+
+.rms-pos-legacy .rms-item-search input,
+.rms-pos-legacy .rms-pos-search input {
+	min-height: var(--rms-touch);
+	border-radius: var(--rms-radius);
+	font-size: 15px;
+}
+
+/* Menu grid: bigger tiles, fills remaining height, scrolls internally. */
+.rms-pos-legacy .rms-item-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+	gap: 14px;
+	align-content: start;
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 2px;
+}
+
+.rms-pos-legacy .rms-item-card {
+	border: 1px solid var(--rms-border);
+	border-radius: var(--rms-radius);
+	padding: 0 0 12px;
+	cursor: pointer;
+	text-align: center;
+	overflow: hidden;
+	background: var(--rms-surface);
+	box-shadow: var(--rms-shadow-card);
+	transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+	min-height: 168px;
+	display: flex;
+	flex-direction: column;
+}
+
+.rms-pos-legacy .rms-item-card:hover {
+	transform: translateY(-3px);
+	box-shadow: var(--rms-shadow-lift);
+	border-color: var(--rms-brand-400);
+}
+
+.rms-pos-legacy .rms-item-card:active {
+	transform: translateY(0) scale(0.98);
+}
+
+.rms-pos-legacy .rms-item-thumb {
+	height: 104px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	margin-bottom: 10px;
+	/* A soft brand wash reads as intentional; the old flat grey looked like a
+	   broken image, which is what a menu with no photos actually looked like. */
+	background: linear-gradient(135deg, var(--rms-brand-50), var(--rms-slate-100));
+}
+
+.rms-pos-legacy .rms-item-thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.rms-pos-legacy .rms-item-initial {
+	font-weight: 700;
+	font-size: 30px;
+	letter-spacing: -0.02em;
+	color: var(--rms-brand-600);
+	opacity: 0.55;
+}
+
+.rms-pos-legacy .rms-item-name {
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.3;
+	margin: 0 10px 4px;
+	color: var(--rms-text);
+}
+
+.rms-pos-legacy .rms-item-rate {
+	font-size: 15px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	color: var(--rms-brand-700);
+	margin-top: auto;
+}
+
+/* ------------------------------------------------------------------ cart -- */
+
+.rms-pos-legacy .rms-cart-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+	padding: 16px 16px 12px;
+	border-bottom: 1px solid var(--rms-border);
+}
+
+.rms-pos-legacy .rms-cart-title {
+	font-size: 16px;
+	margin: 0;
+}
+
+.rms-pos-legacy .rms-clear-cart {
+	min-height: 36px;
+}
+
+.rms-pos-legacy .rms-net-slot {
+	display: flex;
+	align-items: center;
+}
+
+.rms-pos-legacy .rms-net-chip {
+	font-size: 12px;
+	font-weight: 600;
+	padding: 5px 12px;
+	border-radius: var(--rms-radius-pill);
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.rms-pos-legacy .rms-net-offline {
+	color: #7f1d1d;
+	background: rgba(239, 68, 68, 0.16);
+}
+
+.rms-pos-legacy .rms-net-pending {
+	color: #854d0e;
+	background: rgba(234, 179, 8, 0.18);
+}
+
+.rms-pos-legacy .rms-guest-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--rms-border);
+	background: var(--rms-surface-sunken);
+}
+
+.rms-pos-legacy .rms-pick-guest {
+	min-height: 38px;
+}
+
+.rms-pos-legacy .rms-loyalty-chip {
+	font-size: 12px;
+	font-weight: 700;
+	padding: 4px 10px;
+	border-radius: var(--rms-radius-pill);
+	background: var(--rms-brand-100);
+	color: var(--rms-brand-700);
+}
+
+.rms-loyalty-info,
+.rms-loyalty-none {
+	font-size: 12px;
+	color: var(--rms-text-soft);
+}
+
+.rms-loyalty-none {
+	font-style: italic;
+}
+
+.rms-loyalty-info small {
+	display: block;
+	color: var(--rms-text-faint);
+}
+
+.rms-pos-legacy .rms-cart-lines {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 4px 16px;
+	list-style: none;
+	margin: 0;
+}
+
+.rms-pos-legacy .rms-cart-line {
+	padding: 12px 0;
+	border-bottom: 1px solid var(--rms-border);
+}
+
+.rms-pos-legacy .rms-cart-line:hover {
+	background: var(--rms-surface-sunken);
+}
+
+.rms-pos-legacy .rms-line-main {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.rms-pos-legacy .rms-line-name {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.rms-pos-legacy .rms-line-course {
+	font-size: 10px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	padding: 2px 8px;
+	border-radius: var(--rms-radius-pill);
+	background: var(--rms-slate-100);
+	color: var(--rms-slate-600);
+	margin-left: 6px;
+}
+
+.rms-pos-legacy .rms-line-amount {
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+}
+
+.rms-pos-legacy .rms-line-mod,
+.rms-ti-mods {
+	font-size: 12px;
+	color: var(--rms-text-soft);
+	padding-left: 10px;
+}
+
+.rms-pos-legacy .rms-line-controls {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+/* Touch-sized steppers. These were 24px, which is a cursor target, not a finger. */
+.rms-pos-legacy .rms-qty-up,
+.rms-pos-legacy .rms-qty-down,
+.rms-pos-legacy .rms-line-remove {
+	min-width: var(--rms-touch);
+	min-height: var(--rms-touch);
+	border-radius: var(--rms-radius);
+	font-size: 18px;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+}
+
+.rms-pos-legacy .rms-line-remove {
+	margin-left: auto;
+}
+
+.rms-pos-legacy .rms-line-qty {
+	min-width: 40px;
+	text-align: center;
+	font-size: 16px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.rms-pos-legacy .rms-line-rate {
+	font-size: 12px;
+	color: var(--rms-text-faint);
+	white-space: nowrap;
+}
+
+.rms-pos-legacy .rms-cart-totals {
+	padding: 14px 16px 0;
+	border-top: 1px solid var(--rms-border);
+}
+
+.rms-pos-legacy .rms-total-row {
+	display: flex;
+	justify-content: space-between;
+	font-size: 14px;
+	color: var(--rms-text-soft);
+	padding: 3px 0;
+}
+
+.rms-pos-legacy .rms-total-row.rms-grand {
+	font-size: 24px;
+	color: var(--rms-text);
+	padding-top: 6px;
+}
+
+.rms-pos-legacy .rms-total-note,
+.rms-pay-total small {
+	font-size: 12px;
+	color: var(--rms-text-faint);
+	display: block;
+}
+
+.rms-pos-legacy .rms-cart-actions {
+	display: grid;
+	gap: 10px;
+	padding: 14px 16px 16px;
+}
+
+/* The two actions were both grey rounded rectangles, one disabled — a misclick
+   waiting to happen. Pay is now unmistakably the primary control on the screen. */
+.rms-pos-legacy .rms-cart-actions .btn {
+	min-height: 54px;
+	border-radius: var(--rms-radius);
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+
+.rms-pos-legacy .rms-send-kitchen {
+	background: var(--rms-surface);
+	border: 1.5px solid var(--rms-border-strong);
+	color: var(--rms-text);
+}
+
+.rms-pos-legacy .rms-send-kitchen:hover:not(:disabled) {
+	border-color: var(--rms-brand-500);
+	color: var(--rms-brand-700);
+	background: var(--rms-brand-50);
+}
+
+.rms-pos-legacy .rms-pay,
+.rms-pos-legacy .rms-pay.btn-primary {
+	background: var(--rms-brand-600);
+	border-color: var(--rms-brand-600);
+	color: #fff;
+	box-shadow: var(--rms-shadow-card);
+}
+
+.rms-pos-legacy .rms-pay:hover:not(:disabled),
+.rms-pos-legacy .rms-pay.btn-primary:hover:not(:disabled) {
+	background: var(--rms-brand-700);
+	border-color: var(--rms-brand-700);
+	box-shadow: var(--rms-shadow-lift);
+}
+
+.rms-pos-legacy .rms-cart-actions .btn:disabled {
+	opacity: 0.4;
+}
+
+.rms-pay-total {
+	font-size: 16px;
+	margin-bottom: 10px;
+}
+
+.rms-pay-total b {
+	font-size: 22px;
+}
+
+/* -------------------------------------------------------- payment keypad -- */
+
+.rms-keypad {
+	display: grid;
+	grid-template-columns: 1fr 132px;
+	gap: 10px;
+	margin-top: 6px;
+}
+
+.rms-keypad-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+}
+
+.rms-key {
+	min-height: 56px;
+	border: 1px solid var(--rms-border);
+	border-radius: var(--rms-radius);
+	background: var(--rms-surface);
+	color: var(--rms-text);
+	font-size: 20px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	transition: background 0.1s ease, transform 0.06s ease;
+}
+
+.rms-key:hover {
+	background: var(--rms-slate-100);
+}
+
+.rms-key:active {
+	transform: scale(0.95);
+	background: var(--rms-slate-200);
+}
+
+.rms-key-wide {
+	grid-column: span 2;
+}
+
+.rms-key-clear {
+	color: var(--rms-occupied);
+}
+
+.rms-quick-col {
+	display: grid;
+	grid-auto-rows: 1fr;
+	gap: 8px;
+}
+
+.rms-quick {
+	min-height: 56px;
+	border: 1.5px solid var(--rms-border-strong);
+	border-radius: var(--rms-radius);
+	background: var(--rms-surface);
+	color: var(--rms-text);
+	font-size: 15px;
+	font-weight: 700;
+	white-space: nowrap;
+	transition: background 0.1s ease, border-color 0.1s ease;
+}
+
+.rms-quick:hover {
+	border-color: var(--rms-brand-500);
+	background: var(--rms-brand-50);
+	color: var(--rms-brand-700);
+}
+
+.rms-quick-exact {
+	background: var(--rms-slate-800);
+	border-color: var(--rms-slate-800);
+	color: #fff;
+}
+
+.rms-quick-exact:hover {
+	background: var(--rms-slate-900);
+	border-color: var(--rms-slate-900);
+	color: #fff;
+}
+
+/* ------------------------------------------------------- payment method -- */
+
+.rms-tender-row {
+	margin-bottom: 12px;
+}
+
+.rms-tender-label {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--rms-text-soft);
+	margin-bottom: 6px;
+}
+
+.rms-tender-tiles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.rms-tender {
+	flex: 1 1 0;
+	min-width: 96px;
+	min-height: var(--rms-touch);
+	border: 1.5px solid var(--rms-border-strong);
+	border-radius: var(--rms-radius);
+	background: var(--rms-surface);
+	color: var(--rms-text);
+	font-size: 15px;
+	font-weight: 600;
+	transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+}
+
+.rms-tender:hover {
+	border-color: var(--rms-brand-500);
+}
+
+.rms-tender.is-active {
+	border-color: var(--rms-brand-600);
+	background: var(--rms-brand-50);
+	color: var(--rms-brand-700);
+}
+
+/* Which tender the keypad is currently typing into. Without this the keypad edits
+   an invisible target and a split payment lands in the wrong mode. */
+.rms-tender-active input {
+	border-color: var(--rms-brand-500) !important;
+	box-shadow: 0 0 0 3px var(--rms-brand-100);
+}
+
+.rms-change-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin-top: 12px;
+	padding: 12px 14px;
+	border-radius: var(--rms-radius);
+	background: var(--rms-surface-sunken);
+	font-size: 15px;
+	color: var(--rms-text-soft);
+}
+
+.rms-change-row b {
+	font-size: 22px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	color: var(--rms-text);
+	font-variant-numeric: tabular-nums;
+}
+
+.rms-change-due {
+	background: var(--rms-brand-50);
+	color: var(--rms-brand-700);
+}
+
+.rms-change-due b {
+	color: var(--rms-brand-700);
+}
+
+/* Settling is the most consequential tap on the terminal and was a small dark button
+   in a corner. Scoped to this dialog only — see `rms-pay-dialog` in rms_pos.js. */
+.rms-pay-dialog .modal-footer .btn-primary {
+	min-height: 54px;
+	min-width: 190px;
+	border-radius: var(--rms-radius);
+	background: var(--rms-brand-600);
+	border-color: var(--rms-brand-600);
+	color: #fff;
+	font-size: 17px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+
+.rms-pay-dialog .modal-footer .btn-primary:hover {
+	background: var(--rms-brand-700);
+	border-color: var(--rms-brand-700);
+}
+
+.rms-pay-dialog .modal-dialog {
+	max-width: 640px;
+}
+
+.rms-pay-dialog input[data-fieldtype="Currency"] {
+	min-height: var(--rms-touch);
+	font-size: 18px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------- bill split -- */
+
+/* The split screen is a Desk dialog, not React: the controller owns every dialog on this
+   page, so it is styled here rather than with Tailwind utilities. */
+.rms-split-dialog .modal-dialog {
+	max-width: 680px;
+}
+
+.rms-split-seats {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 12px;
+}
+
+.rms-split-seats-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--rms-text-soft);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	margin-right: 2px;
+}
+
+.rms-split-lines {
+	border: 1px solid var(--rms-border);
+	border-radius: var(--rms-radius);
+	overflow: hidden;
+}
+
+.rms-split-line {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--rms-border);
+}
+
+.rms-split-line:last-child {
+	border-bottom: 0;
+}
+
+/* A moved line has to be obvious at arm's length: the cashier is reading this while a
+   guest waits, and picking the wrong seat's food is the mistake this screen invites. */
+.rms-split-line.is-moving {
+	background: var(--rms-brand-50);
+}
+
+.rms-split-name {
+	flex: 1;
+	min-width: 0;
+	font-weight: 600;
+	color: var(--rms-text);
+}
+
+.rms-split-seat {
+	margin-left: 8px;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: var(--rms-surface-sunken);
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--rms-text-soft);
+}
+
+.rms-split-qty {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.rms-split-count {
+	min-width: 46px;
+	text-align: center;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.rms-split-count small {
+	font-weight: 500;
+	color: var(--rms-text-soft);
+}
+
+.rms-split-amount {
+	min-width: 92px;
+	text-align: right;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.rms-split-totals {
+	display: flex;
+	gap: 10px;
+	margin-top: 12px;
+}
+
+.rms-split-totals > div {
+	flex: 1;
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	padding: 10px 12px;
+	border-radius: var(--rms-radius);
+	background: var(--rms-surface-sunken);
+	color: var(--rms-text-soft);
+}
+
+.rms-split-totals b {
+	font-size: 18px;
+	color: var(--rms-text);
+	font-variant-numeric: tabular-nums;
+}
+
+.rms-split-totals > div:first-child {
+	background: var(--rms-brand-50);
+	color: var(--rms-brand-700);
+}
+
+.rms-split-totals > div:first-child b {
+	color: var(--rms-brand-700);
+}
+
+/* ------------------------------------------------- report row actions -- */
+
+/* The Actions column of the RMS Active Orders and RMS Kitchen Display reports. Scoped to
+   the class those reports' formatters emit, so these rules cannot reach any other query
+   report. */
+.rms-row-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	/* The datatable cell is a fixed-height box with overflow hidden; without this the
+	   buttons sit against the top edge and the bottom row of pixels is clipped. */
+	height: 100%;
+}
+
+.rms-row-actions .btn {
+	padding: 3px 9px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+
+.rms-row-late {
+	color: #b91c1c;
+	font-weight: 700;
+}
+
+/* The kitchen report's middle band — past the KDS card's amber threshold but not yet
+   critical. Deliberately weaker than .rms-row-late: if both shout, neither does. */
+.rms-row-warn {
+	color: #b45309;
+	font-weight: 600;
+}
+
+.rms-zreport {
+	margin-bottom: 10px;
+}
+
+.rms-zreport div {
+	display: flex;
+	justify-content: space-between;
+	padding: 6px 0;
+	border-bottom: 1px dashed var(--rms-border);
+	font-size: 14px;
+}
+
+/* --------------------------------------------------------- table picker -- */
+
+/* Covers live here now rather than on the order panel — see `open_table_picker`. */
+.rms-picker-covers {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 10px 14px;
+	border-radius: var(--rms-radius);
+	background: var(--rms-surface-sunken);
+	font-size: 14px;
+	color: var(--rms-text-soft);
+}
+
+.rms-cover-stepper {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.rms-cover-step {
+	width: 34px;
+	height: 34px;
+	border: 1px solid var(--rms-border-strong);
+	border-radius: 999px;
+	background: var(--rms-surface);
+	color: var(--rms-text);
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.rms-cover-step:hover {
+	border-color: var(--rms-brand-500);
+	color: var(--rms-brand-700);
+}
+
+.rms-cover-count {
+	min-width: 24px;
+	text-align: center;
+	font-size: 17px;
+	font-variant-numeric: tabular-nums;
+	color: var(--rms-text);
+}
+
+.rms-picker-area-name {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	margin: 14px 0 8px;
+}
+
+.rms-picker-tables {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+	gap: 10px;
+}
+
+.rms-picker-table {
+	border: 2px solid var(--rms-border);
+	border-radius: var(--rms-radius);
+	padding: 14px 8px;
+	min-height: 72px;
+	background: var(--rms-surface);
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	cursor: pointer;
+	font-weight: 600;
+	transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.rms-picker-table:hover:not(:disabled) {
+	transform: translateY(-2px);
+	box-shadow: var(--rms-shadow-lift);
+}
+
+.rms-picker-table:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+.rms-picker-table small {
+	font-size: 11px;
+	font-weight: 400;
+	color: var(--rms-text-soft);
+}
+
+/* ------------------------------------------------------------------- KDS -- */
+
+/* The KDS board is React (rms_kds.bundle.jsx) and styles itself with Tailwind. The
+   jQuery board this section used to dress — .rms-kds-shell, .rms-ticket and its head /
+   clock / items / actions / course parts, and the .rms-conn pill — was retired with the
+   rewrite, and its rules went with it. They could not simply be left behind: those class
+   names are the browser suite's test hooks, the React tree carries them again for that
+   reason alone, and unscoped rules of the same name would have landed on it and fought
+   Tailwind. That is the failure .rms-pos-legacy exists to prevent.
+
+   Only the pulse survives, because the React ticket still asks for it by name on a late
+   clock. Keep the reduced-motion pair together with it. */
+
+@keyframes rms-pulse {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.55;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[style*="rms-pulse"] {
+		animation: none !important;
+	}
+}
+
+/* ----------------------------------------------------------------- floor -- */
+
+.rms-floor-shell {
+	min-height: calc(100vh - 130px);
+}
+
+.rms-floor-toolbar {
+	align-items: center;
+	gap: 12px;
+}
+
+.rms-floor-area-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: var(--rms-border-strong) transparent;
+}
+
+.rms-floor-area-scroll::-webkit-scrollbar {
+	height: 5px;
+}
+
+.rms-floor-area-scroll::-webkit-scrollbar-thumb {
+	background: var(--rms-border-strong);
+	border-radius: 999px;
+}
+
+.rms-floor-table:focus-visible {
+	outline: 3px solid rgba(13, 148, 136, 0.35);
+	outline-offset: 3px;
+	border-radius: 18px;
+	z-index: 4;
+}
+
+.rms-floor-topbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 14px;
+}
+
+.rms-floor-topbar .rms-area-bar {
+	margin: 0;
+	flex: 1;
+}
+
+.rms-arrange-toggle {
+	min-height: var(--rms-touch);
+	padding: 0 20px;
+	border-radius: var(--rms-radius-pill);
+	border: 1px solid var(--rms-border-strong);
+	background: var(--rms-surface);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.rms-arrange-toggle.btn-primary {
+	background: var(--rms-brand-600);
+	border-color: var(--rms-brand-600);
+	color: #fff;
+}
+
+/* What a host scans between parties: can I seat someone, who is still eating, and
+   how much money is sitting on the floor unpaid. */
+.rms-floor-summary {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-bottom: 14px;
+}
+
+.rms-stat {
+	flex: 1 1 120px;
+	background: var(--rms-surface);
+	border: 1px solid var(--rms-border);
+	border-radius: var(--rms-radius);
+	box-shadow: var(--rms-shadow-card);
+	padding: 12px 16px;
+}
+
+.rms-stat-value {
+	font-size: 24px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+	font-variant-numeric: tabular-nums;
+}
+
+.rms-stat-label {
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--rms-text-faint);
+	margin-top: 2px;
+}
+
+.rms-stat-free .rms-stat-value {
+	color: var(--rms-available);
+}
+
+.rms-stat-busy .rms-stat-value {
+	color: var(--rms-occupied);
+}
+
+/* The room itself. A faint grid is what makes this read as a floor rather than a
+   page with circles scattered on it, and it gives the eye something to align to
+   while arranging. */
+.rms-floor-room {
+	position: relative;
+	border: 1px solid var(--rms-border);
+	border-radius: var(--rms-radius-lg);
+	background-color: var(--rms-surface-sunken);
+	background-image: radial-gradient(circle, var(--rms-border) 1px, transparent 1px);
+	background-size: 20px 20px;
+	background-position: 10px 10px;
+	overflow: auto;
+	padding: 8px;
+	min-height: 440px;
+	height: calc(100vh - 330px);
+}
+
+.rms-floor-legend {
+	display: flex;
+	gap: 18px;
+	flex-wrap: wrap;
+	margin-top: 14px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--rms-text-soft);
+}
+
+.rms-swatch {
+	display: inline-block;
+	width: 11px;
+	height: 11px;
+	border-radius: 4px;
+	margin-right: 6px;
+}
+
+/* Absolutely positioned from pos_x/pos_y, not a grid. The old CSS grid is what made
+   this screen a list of circles instead of a floor plan — a plan is only useful
+   because it resembles the room. */
+.rms-floor-canvas {
+	position: relative;
+	min-height: 100%;
+}
+
+/* A table is drawn as furniture: a surface with chairs around it. The outer element
+   is the footprint (transparent, holds the chairs); `.rms-ft-top` is the table top.
+   Reading seats as chairs rather than as the words "4 seats" is what lets a host tell
+   a 2-top from an 8-top across the room, which is the actual question being asked. */
+/* A table is furniture: a surface with chairs drawn around it. The outer element is
+   the footprint (transparent, holds the chairs); `.rms-ft-top` is the surface, and its
+   width is set inline because it scales with capacity — a 2-top and a 10-top must not
+   occupy the same space, since the room is what tells you where a big party can go. */
+.rms-floor-table {
+	position: absolute;
+	height: 126px;
+	cursor: pointer;
+	transition: transform 0.12s ease;
+	--rms-ft-ink: #94a3b8;
+	--rms-ft-fill: #eef2f6;
+	--rms-ft-text: #64748b;
+	--rms-ft-empty: #cbd5e1;
+}
+
+.rms-floor-table:hover {
+	transform: translateY(-3px);
+	z-index: 3;
+}
+
+.rms-ft-top {
+	position: absolute;
+	left: 32px;
+	top: 26px;
+	height: 74px;
+	border-radius: 14px;
+	background: var(--rms-ft-fill);
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	gap: 2px;
+	overflow: hidden;
+	z-index: 2;
+}
+
+.rms-shape-round .rms-ft-top {
+	border-radius: 50%;
+}
+
+/* Chairs. A filled chair is a cover actually sat in, an outlined one a free seat —
+   so "big enough?" and "already full?" are both answered by looking. */
+.rms-chair {
+	position: absolute;
+	width: 18px;
+	height: 22px;
+	line-height: 0;
+	color: var(--rms-ft-empty);
+	z-index: 1;
+}
+
+.rms-chair-taken {
+	color: var(--rms-ft-ink);
+}
+
+/* Status drives the whole piece of furniture at once — surface, chairs and label.
+   Soft fills with a saturated ink, so a full room stays readable rather than becoming
+   a wall of colour. */
+.rms-floor-table.rms-status-available {
+	--rms-ft-ink: #0f766e;
+	--rms-ft-fill: #c7f5ec;
+	--rms-ft-text: #0f5e57;
+	--rms-ft-empty: #a5d8d0;
+}
+.rms-floor-table.rms-status-occupied {
+	--rms-ft-ink: #ea580c;
+	--rms-ft-fill: #ffdfc7;
+	--rms-ft-text: #9a3412;
+	--rms-ft-empty: #f0bd9b;
+}
+.rms-floor-table.rms-status-reserved {
+	--rms-ft-ink: #6d6dcb;
+	--rms-ft-fill: #dcdcf7;
+	--rms-ft-text: #4c4ca0;
+	--rms-ft-empty: #b8b8e8;
+}
+.rms-floor-table.rms-status-billed {
+	--rms-ft-ink: #2563eb;
+	--rms-ft-fill: #dbeafe;
+	--rms-ft-text: #1e40af;
+	--rms-ft-empty: #a8c5f5;
+}
+.rms-floor-table.rms-status-dirty {
+	--rms-ft-ink: #94a3b8;
+	--rms-ft-fill: #eef2f6;
+	--rms-ft-text: #64748b;
+	--rms-ft-empty: #cbd5e1;
+}
+
+.rms-ft-name {
+	font-size: 12.5px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	color: var(--rms-ft-text);
+	padding: 0 8px;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.rms-ft-covers {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--rms-ft-text);
+	opacity: 0.85;
+	font-variant-numeric: tabular-nums;
+}
+
+.rms-ft-covers svg {
+	width: 11px;
+	height: 11px;
+	fill: currentColor;
+}
+
+.rms-ft-clock {
+	font-size: 10.5px;
+	font-weight: 700;
+	color: var(--rms-ft-ink);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------- arranging -- */
+
+.rms-arranging .rms-floor-table {
+	cursor: grab;
+	/* Nothing should scroll or text-select out from under a drag on a touch screen. */
+	touch-action: none;
+	user-select: none;
+}
+
+.rms-arranging .rms-floor-room {
+	border-color: var(--rms-brand-400);
+	box-shadow: inset 0 0 0 2px var(--rms-brand-100);
+}
+
+.rms-floor-table.rms-dragging {
+	cursor: grabbing;
+	transform: scale(1.08);
+	box-shadow: var(--rms-shadow-modal);
+	opacity: 0.92;
+	z-index: 5;
+	transition: none;
+}
+
+.rms-waitlist-table {
+	margin-bottom: 0;
+}
+
+.rms-waitlist-table td,
+.rms-waitlist-table th {
+	vertical-align: middle;
+	font-size: 14px;
+}
+
+@media (max-width: 640px) {
+	.rms-floor-react .rms-floor-shell {
+		padding: 10px 10px 0;
+	}
+
+	.rms-floor-toolbar {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.rms-floor-outlet-control {
+		min-width: 0;
+	}
+
+	.rms-floor-outlet-control .rms-outlet-picker {
+		width: 100%;
+		max-width: 100%;
+	}
+
+	.rms-floor-area-scroll {
+		grid-column: 1 / -1;
+		grid-row: 2;
+		width: 100%;
+		min-width: 0;
+		padding-bottom: 5px;
+	}
+
+	.rms-floor-arrange {
+		grid-column: 2;
+		grid-row: 1;
+	}
+
+	.rms-floor-summary-row {
+		gap: 8px;
+	}
+
+	.rms-floor-summary-row > div {
+		min-width: calc(50% - 4px) !important;
+		padding: 12px 14px;
+	}
+
+	.rms-floor-room-react {
+		min-height: 400px !important;
+		height: calc(100vh - 410px) !important;
+		border-radius: 14px !important;
+	}
+}
+
+.rms-wl-notify,
+.rms-wl-remove {
+	min-height: 36px;
+}
+
+.rms-table-actions {
+	display: grid;
+	gap: 10px;
+}
+
+.rms-table-actions .btn {
+	min-height: var(--rms-touch);
+	border-radius: var(--rms-radius);
+	font-weight: 600;
+}
+
+/* Shared status colouring — floor tables, picker tiles and legend swatches. */
+
+.rms-status-available {
+	border-color: var(--rms-available);
+}
+.rms-status-occupied {
+	border-color: var(--rms-occupied);
+}
+.rms-status-reserved {
+	border-color: var(--rms-reserved);
+}
+.rms-status-billed {
+	border-color: var(--rms-billed);
+}
+.rms-status-dirty {
+	border-color: var(--rms-dirty);
+}
+
+i.rms-status-available {
+	background: #0f766e;
+}
+i.rms-status-occupied {
+	background: #ea580c;
+}
+i.rms-status-reserved {
+	background: #6d6dcb;
+}
+i.rms-status-billed {
+	background: #2563eb;
+}
+i.rms-status-dirty {
+	background: #94a3b8;
+}
+
+/* ------------------------------------------- preflight, for the React roots only -- */
+
+/* Tailwind's preflight is disabled globally, and for a good reason: it would reset
+   every button, input and table in the Desk around our pages. But the React screens
+   are written *expecting* it, and without it two things break in ways that look like
+   sloppy design rather than a missing stylesheet:
+
+     - `border-dashed` renders a box on all four sides. Tailwind's `border-t` sets a
+       width for the top edge only; the other three keep the CSS initial width, which
+       is `medium`, not zero — invisible only because their initial style is `none`.
+       Set a style and all four appear. Preflight's `border-width: 0` is what normally
+       stops that.
+     - Bare `<button>` elements keep the browser's grey bevelled default, so a
+       segmented control renders as a row of OS buttons.
+
+   `:where()` holds these at zero specificity, so every Tailwind utility still wins —
+   which is the whole point. Scoped to the React roots so the Desk is untouched.
+
+   ADD EVERY NEW REACT ROOT TO THIS LIST. The Active Orders board was written without
+   it and shipped a row of filter tabs wearing the OS button bevel — the failure is
+   silent, looks like careless design rather than a missing rule, and is invisible in
+   any test that only counts elements. */
+
+:where(.rms-pos-react, .rms-floor-react, .rms-orders-react, .rms-kds-react) *,
+:where(.rms-pos-react, .rms-floor-react, .rms-orders-react, .rms-kds-react) *::before,
+:where(.rms-pos-react, .rms-floor-react, .rms-orders-react, .rms-kds-react) *::after {
+	border-width: 0;
+	border-style: solid;
+	border-color: #e2e8f0;
+}
+
+:where(.rms-pos-react, .rms-floor-react, .rms-orders-react, .rms-kds-react) button {
+	background-color: transparent;
+	background-image: none;
+	padding: 0;
+	margin: 0;
+	color: inherit;
+	font: inherit;
+	line-height: inherit;
+	/* `center`, not Tailwind preflight's `inherit`. Preflight hands buttons the
+	   surrounding text alignment, which is right for a codebase that sets alignment on
+	   every button and wrong for this one, where the screens were written against the
+	   browser default. The damage only shows on a button wider than its label — the
+	   ones with `flex-1` — so the till's Pay and tender buttons, and the KDS's START
+	   COOKING and BUMP, rendered with the label jammed against the left edge and up to
+	   172px of dead space after it, while every shrink-to-fit button in the same row
+	   looked correct and hid the pattern. A button that sets its own alignment (a class
+	   beats :where()'s zero specificity) or centres with flex is unaffected. */
+	text-align: center;
+	box-shadow: none;
+	cursor: pointer;
+}
+
+:where(.rms-pos-react, .rms-floor-react, .rms-orders-react, .rms-kds-react) button:disabled {
+	cursor: default;
+}
+
+:where(.rms-pos-react, .rms-floor-react, .rms-orders-react, .rms-kds-react) img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}

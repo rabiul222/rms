@@ -1,0 +1,691 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Order") }}{% endblock %}
+
+{% block head_include %}
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<style>
+	:root {
+		--g-bg: #f6f8f5; --g-card: #fff; --g-ink: #111827; --g-line: #dfe7df;
+		--g-muted: #647067; --g-brand: #047857; --g-brand-strong: #065f46;
+		--g-brand-soft: #dff5ec; --g-brand-ink: #fff; --g-warn: #a15c07;
+		--g-danger: #b91c1c; --g-danger-bg: #fff1f2; --g-danger-line: #fecdd3;
+		--g-warn-bg: #fff7ed; --g-shadow: 0 12px 32px rgba(17, 24, 39, .08);
+	}
+	.navbar, .web-footer, footer { display: none !important; }
+	body { background: var(--g-bg); color: var(--g-ink); margin: 0; }
+	body .container { max-width: none; padding-left: 0; padding-right: 0; }
+	body .page-content-wrapper,
+	body .page_content { padding: 0; }
+
+	.g-wrap { max-width: 620px; margin: 0 auto; padding: 14px 16px 112px; }
+	.g-wrap.is-menu-only { padding-bottom: 28px; }
+
+	.g-head { background: var(--g-brand-strong); color: var(--g-brand-ink);
+		border-radius: 18px; padding: 18px; margin-bottom: 12px; box-shadow: var(--g-shadow); }
+	.g-head-top { display: flex; align-items: flex-start; justify-content: space-between;
+		gap: 12px; }
+	.g-outlet { font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: 0; }
+	.g-table { display: inline-flex; align-items: center; margin-top: 8px; color: #d1fae5;
+		font-size: 13px; font-weight: 700; }
+	.g-mode { flex: 0 0 auto; border-radius: 999px; background: rgba(255, 255, 255, .14);
+		border: 1px solid rgba(255, 255, 255, .28); color: #ecfdf5; font-size: 12px;
+		font-weight: 800; line-height: 1; padding: 8px 10px; white-space: nowrap; }
+
+	.g-closed { background: var(--g-warn-bg); color: #92400e; border: 1px solid #fed7aa;
+		border-radius: 12px; padding: 11px 12px; margin: 0 0 12px; font-size: 13px;
+		font-weight: 650; line-height: 1.35; }
+
+	.g-search { width: 100%; border: 1px solid var(--g-line); border-radius: 14px;
+		padding: 12px 14px; font-size: 16px; background: var(--g-card); color: inherit;
+		margin-bottom: 10px; min-height: 48px; box-shadow: 0 1px 0 rgba(17, 24, 39, .03); }
+	.g-search:focus { border-color: var(--g-brand); outline: 3px solid rgba(4, 120, 87, .14); }
+
+	.g-groups { display: flex; gap: 8px; overflow-x: auto; padding: 0 0 10px;
+		scrollbar-width: none; }
+	.g-groups::-webkit-scrollbar { display: none; }
+	.g-group { border: 1px solid var(--g-line); background: var(--g-card); color: inherit;
+		border-radius: 999px; padding: 9px 15px; font-size: 13px; font-weight: 700;
+		white-space: nowrap; cursor: pointer; min-height: 44px; }
+	.g-group.is-on { background: var(--g-brand); border-color: var(--g-brand);
+		color: var(--g-brand-ink); box-shadow: 0 8px 18px rgba(4, 120, 87, .18); }
+
+	.g-item { display: flex; gap: 12px; align-items: center; background: var(--g-card);
+		border: 1px solid var(--g-line); border-radius: 14px; padding: 10px; margin-bottom: 10px;
+		box-shadow: 0 1px 0 rgba(17, 24, 39, .04); }
+	.g-item.is-browse { align-items: flex-start; }
+	.g-thumb { width: 64px; height: 64px; border-radius: 12px; object-fit: cover;
+		flex: 0 0 64px; background: var(--g-brand-soft); }
+	.g-thumb-fallback { display: inline-flex; align-items: center; justify-content: center;
+		color: var(--g-brand-strong); font-weight: 800; font-size: 16px; }
+	.g-item-main { flex: 1; min-width: 0; }
+	.g-item-name { font-weight: 750; font-size: 15px; line-height: 1.25; }
+	.g-item-desc { color: var(--g-muted); font-size: 12px; margin-top: 4px;
+		display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+		overflow: hidden; }
+	.g-item-rate { color: var(--g-brand-strong); font-size: 13px; font-weight: 800; margin-top: 5px; }
+
+	.g-qty { display: flex; align-items: center; gap: 8px; }
+	.g-qty.is-empty { margin-left: auto; }
+	.g-qty button { width: 44px; height: 44px; border-radius: 10px; cursor: pointer;
+		border: 1px solid var(--g-line); background: #fbfdfb; color: var(--g-ink);
+		font-size: 18px; font-weight: 800; line-height: 1; }
+	.g-qty button[data-act="dec"] { border-color: var(--g-danger-line);
+		background: var(--g-danger-bg); color: var(--g-danger); }
+	.g-qty button[data-act="inc"] { border-color: #a7f3d0; background: #ecfdf5;
+		color: var(--g-brand-strong); }
+	.g-qty button[disabled] { opacity: .4; }
+	.g-qty span { min-width: 20px; text-align: center; font-weight: 600; }
+
+	.g-empty { text-align: center; color: var(--g-muted); font-size: 14px; padding: 28px 8px; }
+
+	.g-bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, .96);
+		border-top: 1px solid var(--g-line);
+		box-shadow: 0 -14px 30px rgba(17, 24, 39, .08); backdrop-filter: blur(10px);
+		padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+	.g-bar-inner { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+	.g-bar-sum { flex: 1; min-width: 0; }
+	.g-bar-count { color: var(--g-muted); font-size: 12px; }
+	.g-total { font-weight: 700; font-size: 16px; }
+
+	.g-cta { background: var(--g-brand); color: var(--g-brand-ink); border: none;
+		border-radius: 10px; padding: 12px 20px; font-weight: 600; font-size: 15px;
+		cursor: pointer; min-height: 44px; }
+	.g-cta[disabled] { opacity: .45; }
+
+	/* The basket. A sheet rather than a route: the menu behind it keeps its scroll
+	   position, so closing it does not dump the guest back at the top of a long list. */
+	.g-scrim { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 10; }
+	.g-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11;
+		background: var(--g-card); border-radius: 16px 16px 0 0;
+		max-height: 86vh; display: flex; flex-direction: column;
+		padding-bottom: env(safe-area-inset-bottom); }
+	.g-sheet-inner { max-width: 560px; width: 100%; margin: 0 auto;
+		display: flex; flex-direction: column; min-height: 0; }
+	.g-sheet-head { display: flex; align-items: center; gap: 10px;
+		padding: 14px 14px 10px; border-bottom: 1px solid var(--g-line); }
+	.g-sheet-title { flex: 1; font-weight: 700; font-size: 16px; }
+	.g-link { background: none; border: none; color: var(--g-muted); cursor: pointer;
+		font-size: 13px; text-decoration: underline; padding: 8px; }
+	.g-sheet-body { overflow-y: auto; padding: 6px 14px; }
+
+	.g-line { display: flex; align-items: center; gap: 10px; padding: 10px 0;
+		border-bottom: 1px solid var(--g-line); }
+	.g-line-main { flex: 1; min-width: 0; }
+	.g-line-name { font-weight: 600; font-size: 14px; }
+	.g-line-rate { color: var(--g-muted); font-size: 12px; margin-top: 2px; }
+	.g-line-amt { font-weight: 600; font-size: 14px; min-width: 74px; text-align: right; }
+	.g-rm { border: none; background: none; color: var(--g-muted); cursor: pointer;
+		font-size: 20px; line-height: 1; width: 44px; height: 44px; }
+
+	.g-note { width: 100%; border: 1px solid var(--g-line); border-radius: 10px;
+		padding: 10px; font-size: 14px; margin: 12px 0 4px; background: var(--g-card);
+		color: inherit; }
+
+	.g-sheet-foot { padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--g-line); }
+	.g-sum { display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; }
+	.g-charges { color: var(--g-warn); font-size: 12px; margin-top: 4px; }
+
+	.g-done { text-align: center; padding: 44px 16px; }
+	.g-done h3 { color: var(--g-brand); margin-bottom: 8px; }
+	.g-done p { margin: 4px 0; }
+	.g-ref { color: var(--g-muted); font-size: 13px; }
+	.g-status { margin: 14px 0; font-size: 14px; }
+	.g-done-acts { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+	.g-msg { text-align: center; padding: 44px 16px; color: var(--g-muted); }
+
+	[hidden] { display: none !important; }
+
+	@media (prefers-color-scheme: dark) {
+		:root {
+			--g-bg: #0b1120; --g-card: #111827; --g-ink: #e5e7eb; --g-line: #1f2937;
+			--g-muted: #9ca3af; --g-brand-soft: #063d32; --g-warn: #fbbf24;
+			--g-warn-bg: #422006; --g-danger: #fecaca; --g-danger-bg: #451a1a;
+			--g-danger-line: #7f1d1d;
+		}
+		.g-bar { background: rgba(17, 24, 39, .96); }
+	}
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="g-wrap" id="g-root">
+	<div class="g-msg">{{ _("Loading menu…") }}</div>
+</div>
+
+<script>
+(function () {
+	// The token identifies AND authorises: it is read from the URL, held in memory, and
+	// never written to storage, so a shared device does not leave a table orderable.
+	const TOKEN = new URLSearchParams(location.search).get("t") || "";
+	const root = document.getElementById("g-root");
+
+	// One object, so every paint reads the same truth. The DOM is built once by mount()
+	// and then only ever patched in place — see the note on #g-note below for why that
+	// distinction is load-bearing rather than a performance nicety.
+	const S = {
+		menu: null,
+		group: null,
+		query: "",
+		cart: new Map(),   // item_code -> { qty, rate, name }
+		note: "",
+		idem: null,
+		order: null,
+		polls: 0,
+		timer: null,
+	};
+
+	// Odoo's self-order keeps the order uuid it was handed and sends it back, so a second
+	// round updates the same record instead of opening a second bill. Same idea here, with
+	// the id in sessionStorage so a dropped connection or an accidental reload does not
+	// split a party's bill in two. Session-scoped and token-keyed: it dies with the tab,
+	// and a different table on the same phone never inherits it.
+	const HANDLE_KEY = "rms_guest_order:" + TOKEN;
+	const loadHandle = () => { try { return sessionStorage.getItem(HANDLE_KEY) || null; } catch (e) { return null; } };
+	const saveHandle = (id) => { try { id ? sessionStorage.setItem(HANDLE_KEY, id) : sessionStorage.removeItem(HANDLE_KEY); } catch (e) {} };
+
+	const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
+		(c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+	// Screen-reader labels. Built through Jinja so they are translatable like every other
+	// string here; a bare JS literal would ship English to every locale. `label()` escapes
+	// the result because these land inside an attribute.
+	const L = {
+		addOne: "{{ _('Add one {0}') }}",
+		removeOne: "{{ _('Remove one {0}') }}",
+		removeAll: "{{ _('Remove {0} from your order') }}",
+		items: "{{ _('{0} item(s)') }}",
+	};
+	const label = (template, value) => esc(template.replace("{0}", value));
+
+	const money = (n) => {
+		const cur = (S.menu && S.menu.currency) || "";
+		return `${cur} ${Number(n || 0).toFixed(2)}`;
+	};
+
+	const acceptingOrders = () => !!(S.menu && S.menu.can_order && S.menu.accepting_orders);
+	const lines = () => [...S.cart.entries()].map(([code, l]) => ({ code, ...l }));
+	const count = () => lines().reduce((a, l) => a + l.qty, 0);
+	const subtotal = () => lines().reduce((a, l) => a + l.rate * l.qty, 0);
+	const initials = (name) => String(name || "")
+		.replace(/^_?RMS\s+Test\s+/i, "")
+		.replace(/[^A-Za-z0-9\s]+/g, " ")
+		.split(/\s+/)
+		.filter(Boolean)
+		.slice(0, 2)
+		.map((part) => part[0])
+		.join("")
+		.toUpperCase() || "M";
+
+	function call(method, args) {
+		return frappe.call({ method, args, type: "POST" }).then((r) => r.message);
+	}
+
+	const $ = (id) => document.getElementById(id);
+
+	// This script is inline in the body, so it executes before frappe-web.bundle.js has
+	// finished loading. Calling frappe.call at that point throws, and reporting *that* as
+	// "invalid QR code" sends a guest to find staff over a race condition.
+	function whenReady(fn, waited = 0) {
+		if (window.frappe && typeof frappe.call === "function") return fn();
+		if (waited > 15000) return fail("{{ _('Could not load. Check your connection and reload.') }}");
+		setTimeout(() => whenReady(fn, waited + 50), 50);
+	}
+
+	async function boot() {
+		if (!TOKEN) return fail("{{ _('This link is missing its table code.') }}");
+		try {
+			S.menu = await call("rms.api.guest.get_menu", { token: TOKEN });
+		} catch (e) {
+			// The server returns the same rejection for an unknown token, a retired table
+			// and an outlet with QR ordering switched off, so this message has to cover all
+			// three without guessing which.
+			return fail("{{ _('This QR code is not valid. Please ask a member of staff.') }}");
+		}
+		S.order = loadHandle();
+		mount();
+	}
+
+	function fail(msg) {
+		root.innerHTML = `<div class="g-msg">${esc(msg)}</div>`;
+	}
+
+	/* ------------------------------------------------------------------ mount -- */
+
+	/** Build the whole page once. Nothing here is ever re-created.
+	 *
+	 * #g-note and #g-search live outside the containers that get repainted, and that is
+	 * the entire fix for a real defect: the old page rebuilt root.innerHTML on every
+	 * single +/- tap, so the textarea a guest had typed their allergy into was destroyed
+	 * mid-order. Restoring the value from state afterwards would still lose the caret and
+	 * the keyboard; not destroying the element is the only version that actually works.
+	 */
+	function mount() {
+		const canOrder = acceptingOrders();
+
+		root.className = "g-wrap" + (canOrder ? "" : " is-menu-only");
+		root.innerHTML = `
+			<div id="g-menu-view">
+				<div class="g-head">
+					<div class="g-head-top">
+						<div>
+							<div class="g-outlet">${esc(S.menu.outlet_name)}</div>
+							<div class="g-table">{{ _("Table") }} ${esc(S.menu.table_number)}</div>
+						</div>
+						<div class="g-mode">${canOrder ? "{{ _('Ordering open') }}" : "{{ _('Menu only') }}"}</div>
+					</div>
+				</div>
+				${S.menu.can_order && !S.menu.accepting_orders
+					? `<div class="g-closed">{{ _("This restaurant is not taking orders right now. You can still browse the menu.") }}</div>`
+					: ""}
+				<input id="g-search" class="g-search" type="search" autocomplete="off"
+					placeholder="{{ _('Search the menu') }}" aria-label="{{ _('Search the menu') }}">
+				<div class="g-groups" id="g-groups" role="tablist"></div>
+				<div id="g-items"></div>
+			</div>
+
+			<div id="g-done-view" hidden>
+				<div class="g-done">
+					<h3 id="g-done-title"></h3>
+					<p id="g-done-body"></p>
+					<p class="g-ref" id="g-done-ref"></p>
+					<p class="g-ref" id="g-done-total"></p>
+					<div class="g-status" id="g-status" aria-live="polite"></div>
+					<div class="g-done-acts">
+						<button class="g-cta" data-act="again">{{ _("Order more") }}</button>
+						<button class="g-link" data-act="refresh">{{ _("Refresh") }}</button>
+					</div>
+				</div>
+			</div>`;
+
+		if (canOrder) {
+			root.insertAdjacentHTML("beforeend", `
+				<div class="g-bar" id="g-bar">
+					<div class="g-bar-inner">
+						<div class="g-bar-sum">
+							<div class="g-bar-count" id="g-bar-count"></div>
+							<div class="g-total" id="g-bar-total" aria-live="polite"></div>
+						</div>
+						<button class="g-cta" id="g-bar-view" data-act="open-sheet">{{ _("View basket") }}</button>
+					</div>
+				</div>
+
+				<div class="g-scrim" id="g-scrim" data-act="close-sheet" hidden></div>
+				<div class="g-sheet" id="g-sheet" role="dialog" aria-modal="true"
+					aria-label="{{ _('Your order') }}" hidden>
+					<div class="g-sheet-inner">
+						<div class="g-sheet-head">
+							<div class="g-sheet-title">{{ _("Your order") }}</div>
+							<button class="g-link" data-act="clear">{{ _("Clear all") }}</button>
+							<button class="g-link" data-act="close-sheet"
+								aria-label="{{ _('Close') }}">{{ _("Close") }}</button>
+						</div>
+						<div class="g-sheet-body">
+							<div id="g-sheet-lines"></div>
+							<textarea class="g-note" id="g-note" rows="2"
+								placeholder="{{ _('Allergies or requests for the kitchen (optional)') }}"
+								aria-label="{{ _('Allergies or requests for the kitchen') }}"></textarea>
+						</div>
+						<div class="g-sheet-foot">
+							<div class="g-sum">
+								<span id="g-sum-label">{{ _("Subtotal") }}</span>
+								<span id="g-sum-value"></span>
+							</div>
+							<div class="g-charges" id="g-charges"></div>
+							<button class="g-cta" id="g-send" data-act="send" style="width:100%;margin-top:12px">
+								{{ _("Send order") }}
+							</button>
+						</div>
+					</div>
+				</div>`);
+
+			$("g-search").addEventListener("input", (e) => {
+				S.query = e.target.value.trim().toLowerCase();
+				paintItems();
+			});
+			$("g-note").addEventListener("input", (e) => { S.note = e.target.value; });
+			paintCharges();
+			paintBar();
+			paintSheet();
+		} else {
+			// Odoo's `consultation` mode: a menu worth reading, with nothing to press.
+			$("g-search").addEventListener("input", (e) => {
+				S.query = e.target.value.trim().toLowerCase();
+				paintItems();
+			});
+		}
+
+		paintGroups();
+		paintItems();
+	}
+
+	/* ----------------------------------------------------------------- paints -- */
+
+	function paintGroups() {
+		const groups = ["{{ _('All') }}"].concat(S.menu.groups || []);
+		$("g-groups").innerHTML = groups.map((g, idx) => {
+			const value = idx === 0 ? "" : g;
+			const on = (S.group || "") === value;
+			return `<button class="g-group${on ? " is-on" : ""}" role="tab"
+				aria-selected="${on}" data-act="group" data-group="${esc(value)}">${esc(g)}</button>`;
+		}).join("");
+	}
+
+	function shownItems() {
+		return (S.menu.items || []).filter((i) => {
+			if (S.group && i.item_group !== S.group) return false;
+			if (!S.query) return true;
+			return (`${i.item_name} ${i.item_group || ""}`).toLowerCase().includes(S.query);
+		});
+	}
+
+	function paintItems() {
+		const canOrder = acceptingOrders();
+		const items = shownItems();
+
+		if (!items.length) {
+			$("g-items").innerHTML = `<div class="g-empty">{{ _("Nothing matches that.") }}</div>`;
+			return;
+		}
+
+		$("g-items").innerHTML = items.map((i) => {
+			const qty = S.cart.has(i.item_code) ? S.cart.get(i.item_code).qty : 0;
+			const name = esc(i.item_name);
+			return `
+			<div class="g-item${canOrder ? "" : " is-browse"}">
+				${i.image
+					? `<img class="g-thumb" src="${esc(i.image)}" alt="" loading="lazy">`
+					: `<div class="g-thumb g-thumb-fallback" aria-hidden="true">${esc(initials(i.item_name))}</div>`}
+				<div class="g-item-main">
+					<div class="g-item-name">${name}</div>
+					${i.description ? `<div class="g-item-desc">${esc(i.description)}</div>` : ""}
+					<div class="g-item-rate">${money(i.rate)}</div>
+				</div>
+				${canOrder ? `
+				${qty
+					? `<div class="g-qty">
+						<button data-act="dec" data-dec="${esc(i.item_code)}"
+							aria-label="${label(L.removeOne, name)}">−</button>
+						<span data-qty="${esc(i.item_code)}">${qty}</span>
+						<button data-act="inc" data-inc="${esc(i.item_code)}"
+							aria-label="${label(L.addOne, name)}">+</button>
+					</div>`
+					: `<div class="g-qty is-empty">
+						<button data-act="inc" data-inc="${esc(i.item_code)}"
+							aria-label="${label(L.addOne, name)}">+</button>
+					</div>`}` : ""}
+			</div>`;
+		}).join("");
+	}
+
+	/** Patch one row's quantity without rebuilding it, unless its control shape changes.
+	 *
+	 * A zero-quantity card only shows a single plus button; once it has a quantity, it
+	 * becomes a full stepper. The note field lives outside this list, so that transition
+	 * can repaint the menu without risking the allergy-note wipe the old root repaint had.
+	 */
+	function paintQty(code) {
+		const qty = S.cart.has(code) ? S.cart.get(code).qty : 0;
+		document.querySelectorAll(`[data-qty="${CSS.escape(code)}"]`).forEach((el) => {
+			el.textContent = qty;
+		});
+		document.querySelectorAll(`[data-dec="${CSS.escape(code)}"]`).forEach((el) => {
+			el.disabled = !qty;
+		});
+	}
+
+	function paintBar() {
+		const n = count();
+		$("g-bar-count").textContent = n
+			? L.items.replace("{0}", n)
+			: "{{ _('Your basket is empty') }}";
+		$("g-bar-total").textContent = money(subtotal());
+		$("g-bar-view").disabled = !n;
+	}
+
+	function paintCharges() {
+		// The basket can only ever total the lines. Service charge and tax are applied when
+		// the order is created, so a guest quoted the subtotal alone is quoted a number
+		// lower than the bill they are handed — say so rather than surprise them.
+		const pct = Number(S.menu.service_charge_percentage || 0);
+		const sc = S.menu.apply_service_charge && pct > 0;
+		const tax = !!S.menu.has_taxes;
+
+		let msg = "";
+		if (sc && tax) msg = "{{ _('Service charge of {0}% and taxes are added to your bill.') }}".replace("{0}", pct);
+		else if (sc) msg = "{{ _('A service charge of {0}% is added to your bill.') }}".replace("{0}", pct);
+		else if (tax) msg = "{{ _('Taxes are added to your bill.') }}";
+
+		$("g-charges").textContent = msg;
+		$("g-sum-label").textContent = msg ? "{{ _('Subtotal') }}" : "{{ _('Total') }}";
+	}
+
+	function paintSheet() {
+		const rows = lines();
+		$("g-sum-value").textContent = money(subtotal());
+		$("g-send").disabled = !rows.length || !S.menu.accepting_orders;
+
+		if (!rows.length) {
+			$("g-sheet-lines").innerHTML = `<div class="g-empty">{{ _("Your basket is empty.") }}</div>`;
+			return;
+		}
+
+		$("g-sheet-lines").innerHTML = rows.map((l) => {
+			const name = esc(l.name);
+			return `
+			<div class="g-line">
+				<div class="g-line-main">
+					<div class="g-line-name">${name}</div>
+					<div class="g-line-rate">${money(l.rate)} {{ _("each") }}</div>
+				</div>
+				<div class="g-qty">
+					<button data-act="dec" data-dec="${esc(l.code)}"
+						aria-label="${label(L.removeOne, name)}">−</button>
+					<span data-qty="${esc(l.code)}">${l.qty}</span>
+					<button data-act="inc" data-inc="${esc(l.code)}"
+						aria-label="${label(L.addOne, name)}">+</button>
+				</div>
+				<div class="g-line-amt">${money(l.rate * l.qty)}</div>
+				<button class="g-rm" data-act="rm" data-rm="${esc(l.code)}"
+					aria-label="${label(L.removeAll, name)}">×</button>
+			</div>`;
+		}).join("");
+	}
+
+	/* ------------------------------------------------------------ interaction -- */
+
+	function bump(code, delta) {
+		if (!acceptingOrders()) return;
+		const item = (S.menu.items || []).find((i) => i.item_code === code);
+		if (!item) return;
+
+		const oldQty = S.cart.has(code) ? S.cart.get(code).qty : 0;
+		const line = S.cart.get(code) || { rate: item.rate, qty: 0, name: item.item_name };
+		line.qty += delta;
+		if (line.qty > 0) S.cart.set(code, line);
+		else S.cart.delete(code);
+
+		const newQty = S.cart.has(code) ? S.cart.get(code).qty : 0;
+		if (!oldQty || !newQty) paintItems();
+		else paintQty(code);
+		paintBar();
+		// The sheet lists only what is in the basket, so a line reaching zero has to leave
+		// it — a row cannot be patched in place once it should not exist.
+		if (!$("g-sheet").hidden) paintSheet();
+	}
+
+	function openSheet(open) {
+		$("g-sheet").hidden = !open;
+		$("g-scrim").hidden = !open;
+		document.body.style.overflow = open ? "hidden" : "";
+		if (open) paintSheet();
+	}
+
+	function showMenu() {
+		$("g-menu-view").hidden = false;
+		$("g-done-view").hidden = true;
+		if ($("g-bar")) $("g-bar").hidden = false;
+	}
+
+	function showDone(res) {
+		openSheet(false);
+		$("g-menu-view").hidden = true;
+		$("g-done-view").hidden = false;
+		if ($("g-bar")) $("g-bar").hidden = true;
+
+		const waiting = !!res.pending_approval;
+		$("g-done-title").textContent = waiting
+			? "{{ _('Sent to the restaurant') }}"
+			: "{{ _('Order sent') }}";
+		$("g-done-body").textContent = waiting
+			? "{{ _('A member of staff will confirm your order in a moment.') }}"
+			: "{{ _('Your order is with the kitchen.') }}";
+		$("g-done-ref").textContent = res.order_id || "";
+		$("g-done-total").textContent = res.grand_total
+			? "{{ _('Order total') }}: " + money(res.grand_total)
+			: "";
+		$("g-status").textContent = "";
+
+		S.polls = 0;
+		track();
+	}
+
+	document.addEventListener("click", (e) => {
+		const t = e.target.closest("[data-act]");
+		if (!t) return;
+
+		switch (t.dataset.act) {
+			case "group":
+				S.group = t.dataset.group || null;
+				paintGroups();
+				paintItems();
+				return;
+			case "inc": return bump(t.dataset.inc, +1);
+			case "dec": return bump(t.dataset.dec, -1);
+			case "rm":
+				S.cart.delete(t.dataset.rm);
+				paintQty(t.dataset.rm);
+				paintBar();
+				paintSheet();
+				return;
+			case "clear":
+				if (!S.cart.size) return;
+				if (!confirm("{{ _('Remove everything from your order?') }}")) return;
+				S.cart.clear();
+				paintItems();
+				paintBar();
+				paintSheet();
+				return;
+			case "open-sheet": return openSheet(true);
+			case "close-sheet": return openSheet(false);
+			case "again": return orderMore();
+			case "refresh": return track(true);
+			case "send": return send(t);
+		}
+	});
+
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && $("g-sheet") && !$("g-sheet").hidden) openSheet(false);
+	});
+
+	/** Back to the menu for the next round, keeping the order handle.
+	 *
+	 * A fresh idempotency key, because this is a genuinely new basket — reusing the old one
+	 * would make the server return the first order again and the second round would never
+	 * be cooked.
+	 */
+	function orderMore() {
+		S.cart.clear();
+		S.note = "";
+		S.idem = null;
+		if ($("g-note")) $("g-note").value = "";
+		if (S.timer) { clearInterval(S.timer); S.timer = null; }
+		showMenu();
+		paintItems();
+		if (acceptingOrders()) { paintBar(); paintSheet(); }
+	}
+
+	async function send(button) {
+		if (!acceptingOrders()) return;
+		if (button.disabled) return;
+		button.disabled = true;
+		S.idem = S.idem || (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+
+		// Only codes and quantities are sent. Every price is resolved server-side; anything
+		// this page believes about money is display only.
+		const items = lines().map((l) => ({ item_code: l.code, qty: l.qty }));
+
+		const args = { token: TOKEN, items: JSON.stringify(items), idempotency_key: S.idem };
+		if (S.note) args.notes = S.note;
+		// Omitted rather than sent as null: frappe.call puts null in the body as "", and
+		// Frappe's argument coercion rejects "" for `str | None` with a 417 before the
+		// method is entered. Same trap as settle_args() in rms_pos.js.
+		if (S.order) args.order = S.order;
+
+		try {
+			const res = await call("rms.api.guest.place_order", args);
+			S.order = res.order_id || null;
+			saveHandle(S.order);
+			showDone(res);
+		} catch (err) {
+			button.disabled = false;
+			frappe.msgprint({
+				title: "{{ _('Could not send') }}",
+				indicator: "red",
+				message: "{{ _('Please try again, or ask a member of staff.') }}",
+			});
+		}
+	}
+
+	/* ---------------------------------------------------------------- tracking -- */
+
+	//: Slow enough not to drain a phone battery through a long meal, quick enough that a
+	//: guest watching the screen sees the confirmation land.
+	const POLL_MS = 10 * 1000;
+	const MAX_POLLS = 25;
+
+	async function track(manual) {
+		if (!S.order) return;
+		if (manual) S.polls = 0;
+
+		try {
+			const st = await call("rms.api.guest.get_order_status", { token: TOKEN, order: S.order });
+			// Staff merged this round onto the table's existing bill, so follow it — the
+			// combined total is what the guest will be asked to pay.
+			if (st.order_id && st.order_id !== S.order) {
+				S.order = st.order_id;
+				saveHandle(S.order);
+			}
+
+			let msg = "";
+			let done = false;
+			if (st.awaiting_approval) {
+				msg = "{{ _('Waiting for staff to confirm.') }}";
+			} else if (st.status === "Cancelled") {
+				msg = "{{ _('This order was not accepted. Please speak to a member of staff.') }}";
+				done = true;
+			} else {
+				msg = "{{ _('Confirmed — your order is with the kitchen.') }}";
+				done = ["Served", "Paid"].includes(st.status);
+			}
+
+			$("g-status").textContent = msg;
+			if (st.grand_total) {
+				$("g-done-total").textContent = "{{ _('Order total') }}: " + money(st.grand_total);
+			}
+			if (done) { if (S.timer) clearInterval(S.timer); S.timer = null; return; }
+		} catch (e) {
+			// A blip on restaurant wifi is not news. Keep the last line on screen.
+		}
+
+		S.polls += 1;
+		if (S.polls >= MAX_POLLS) { if (S.timer) clearInterval(S.timer); S.timer = null; return; }
+		if (!S.timer) S.timer = setInterval(() => track(), POLL_MS);
+	}
+
+	whenReady(boot);
+})();
+</script>
+{% endblock %}

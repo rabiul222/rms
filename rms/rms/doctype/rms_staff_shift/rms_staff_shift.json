@@ -1,0 +1,233 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-08-04 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "outlet",
+  "user",
+  "employee",
+  "staff_role",
+  "cb_staff_1",
+  "status",
+  "clock_in",
+  "clock_out",
+  "pos_shift_session",
+  "sb_staff_cost",
+  "hours_worked",
+  "hourly_rate",
+  "cb_staff_2",
+  "labour_cost",
+  "tip_share",
+  "sb_staff_notes",
+  "notes",
+  "company"
+ ],
+ "fields": [
+  {
+   "default": "RMS-STF-.YYYY.-",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "RMS-STF-.YYYY.-",
+   "print_hide": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "outlet",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Outlet",
+   "options": "RMS Restaurant Outlet",
+   "reqd": 1
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "User",
+   "options": "User",
+   "reqd": 1
+  },
+  {
+   "description": "Optional ERPNext HR link, for payroll export (INT-06).",
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee"
+  },
+  {
+   "default": "Server",
+   "fieldname": "staff_role",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Role",
+   "options": "Server\nCashier\nChef\nKitchen\nHost\nRunner\nManager"
+  },
+  {
+   "fieldname": "cb_staff_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Clocked In",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Clocked In\nClocked Out\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "clock_in",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Clock In",
+   "reqd": 1
+  },
+  {
+   "fieldname": "clock_out",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Clock Out"
+  },
+  {
+   "description": "Set when the staff member also ran a cash drawer.",
+   "fieldname": "pos_shift_session",
+   "fieldtype": "Link",
+   "label": "POS Shift Session",
+   "options": "RMS POS Shift Session"
+  },
+  {
+   "fieldname": "sb_staff_cost",
+   "fieldtype": "Section Break",
+   "label": "Labour Cost"
+  },
+  {
+   "fieldname": "hours_worked",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Hours Worked",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hourly_rate",
+   "fieldtype": "Currency",
+   "label": "Hourly Rate"
+  },
+  {
+   "fieldname": "cb_staff_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "labour_cost",
+   "fieldtype": "Currency",
+   "label": "Labour Cost",
+   "read_only": 1
+  },
+  {
+   "description": "Filled in when a Tip Pool covering this shift is distributed.",
+   "fieldname": "tip_share",
+   "fieldtype": "Currency",
+   "label": "Tip Share",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_staff_notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fetch_from": "outlet.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-08-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "RMS",
+ "name": "RMS Staff Shift",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Cashier",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Waiter",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Kitchen Staff",
+   "share": 1
+  }
+ ],
+ "search_fields": "user,outlet,status",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

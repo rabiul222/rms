@@ -1,0 +1,40 @@
+/* Entry point for every RMS stylesheet, bundled by Frappe's own esbuild.
+ *
+ * This file exists for cache-busting, not for organisation. Listing the two
+ * stylesheets directly in `app_include_css` emitted bare paths —
+ * `/assets/rms/css/rms_tailwind.css` — while Frappe's own desk.bundle.css, ERPNext's,
+ * and all four of our JS bundles were content-hashed. Bare paths are served with
+ * `Cache-Control: max-age=43200` and carry no version, so a browser that had opened the
+ * POS in the last twelve hours kept the stylesheet it already had and ignored every
+ * rebuild. The symptom is a design that looks half-applied on the till and perfect in a
+ * fresh browser, which sends you hunting for a CSS bug that isn't there.
+ *
+ * Bundled, esbuild emits rms.bundle.<hash>.css and Frappe resolves it through
+ * assets.json, so the filename changes whenever the content does and the long cache
+ * turns from a hazard into the point.
+ *
+ * Two things here are less arbitrary than they look:
+ *
+ *  - The entry is .scss, not .css, because Frappe's postcss plugin copies a .css entry
+ *    to a temp directory before building and a relative `@import "./rms.css"` then
+ *    resolves against that temp copy and ENOENTs. A .scss entry is handed to sass with
+ *    its real path, so imports resolve. Nothing in this file uses Sass syntax.
+ *  - Imports are app-root-relative and carry no `.css` extension. App-root-relative
+ *    because sass runs with every app root on its includePaths, so
+ *    `rms/public/css/x` means apps/rms/rms/public/css/x. Extensionless because Dart
+ *    Sass treats any `@import` ending in `.css` as a plain passthrough and consults no
+ *    importer or load path for it — the `@import` then survives into the output and
+ *    esbuild tries to resolve it against the temp copy, which ENOENTs. Dropping the
+ *    extension makes sass load and inline the file itself.
+ *
+ * Order is load-bearing and matches the old `app_include_css` exactly: Tailwind's
+ * utilities first, then rms.css, whose scoped preflight substitute and
+ * `.rms-pos-legacy` overrides are written to land on top of them.
+ *
+ * `rms_tailwind.css` is still generated ahead of time by `yarn tailwind` — that has to
+ * run before `bench build`, or this bundles whatever stale copy is on disk. That is not
+ * hypothetical: it is what broke the POS design badly enough to be reported.
+ */
+
+@import "rms/public/css/rms_tailwind";
+@import "rms/public/css/rms";

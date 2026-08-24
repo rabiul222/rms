@@ -1,0 +1,482 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-08-04 10:00:00.000000",
+ "default_print_format": "RMS Thermal Receipt",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "outlet",
+  "order_type",
+  "order_source",
+  "guest_notes",
+  "dining_table",
+  "guest_count",
+  "cb_order_1",
+  "status",
+  "shift_session",
+  "order_time",
+  "company",
+  "sb_order_customer",
+  "customer",
+  "customer_name",
+  "cb_order_2",
+  "contact_mobile",
+  "server",
+  "sb_order_items",
+  "items",
+  "sb_order_modifiers",
+  "item_modifiers",
+  "sb_order_totals",
+  "total_qty",
+  "net_total",
+  "service_charge_amount",
+  "cb_order_3",
+  "discount_amount",
+  "tax_amount",
+  "grand_total",
+  "sb_order_payment",
+  "payments",
+  "paid_amount",
+  "tip_amount",
+  "loyalty_program",
+  "loyalty_points_redeemed",
+  "loyalty_amount",
+  "cb_order_4",
+  "change_amount",
+  "outstanding_amount",
+  "sb_order_links",
+  "sales_invoice",
+  "split_from",
+  "merged_into",
+  "qr_decided_at",
+  "qr_decided_by",
+  "idempotency_key",
+  "cb_order_5",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "default": "RMS-ORD-.YYYY.-",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "RMS-ORD-.YYYY.-",
+   "print_hide": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "outlet",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Outlet",
+   "options": "RMS Restaurant Outlet",
+   "reqd": 1
+  },
+  {
+   "default": "Dine-In",
+   "fieldname": "order_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Order Type",
+   "options": "Dine-In\nTakeaway\nCounter\nDelivery",
+   "reqd": 1
+  },
+  {
+   "fieldname": "order_source",
+   "fieldtype": "Select",
+   "label": "Order Source",
+   "options": "POS\nQR\nOnline",
+   "default": "POS",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "description": "Where the order came from. QR orders are placed by guests on their own phones."
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "guest_notes",
+   "fieldtype": "Small Text",
+   "label": "Guest Notes",
+   "read_only": 1,
+   "description": "Free text a guest typed when ordering. Never trusted for pricing or routing."
+  },
+  {
+   "depends_on": "eval:doc.order_type=='Dine-In'",
+   "fieldname": "dining_table",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Table",
+   "mandatory_depends_on": "eval:doc.order_type=='Dine-In'",
+   "options": "RMS Dining Table"
+  },
+  {
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.order_type=='Dine-In'",
+   "fieldname": "guest_count",
+   "fieldtype": "Int",
+   "label": "Guest Count"
+  },
+  {
+   "fieldname": "cb_order_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nIn Progress\nReady\nServed\nBilled\nPaid\nMerged\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shift_session",
+   "fieldtype": "Link",
+   "label": "Shift Session",
+   "options": "RMS POS Shift Session"
+  },
+  {
+   "fieldname": "order_time",
+   "fieldtype": "Datetime",
+   "label": "Order Time",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "outlet.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_order_customer",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fetch_from": "customer.customer_name",
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_order_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_mobile",
+   "fieldtype": "Data",
+   "label": "Mobile"
+  },
+  {
+   "fieldname": "server",
+   "fieldtype": "Link",
+   "label": "Server",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_order_items",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "RMS Order Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_order_modifiers",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Flat list of modifiers; each row points at its parent item row.",
+   "fieldname": "item_modifiers",
+   "fieldtype": "Table",
+   "label": "Item Modifiers",
+   "options": "RMS Order Item Modifier"
+  },
+  {
+   "fieldname": "sb_order_totals",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_qty",
+   "fieldtype": "Float",
+   "label": "Total Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "net_total",
+   "fieldtype": "Currency",
+   "label": "Net Total",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "service_charge_amount",
+   "fieldtype": "Currency",
+   "label": "Service Charge",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_order_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "discount_amount",
+   "fieldtype": "Currency",
+   "label": "Discount Amount"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "tax_amount",
+   "fieldtype": "Currency",
+   "label": "Tax Amount",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "bold": 1,
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Grand Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_order_payment",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "payments",
+   "fieldtype": "Table",
+   "label": "Payments",
+   "options": "RMS Order Payment"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "paid_amount",
+   "fieldtype": "Currency",
+   "label": "Paid Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_order_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "change_amount",
+   "fieldtype": "Currency",
+   "label": "Change",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "outstanding_amount",
+   "fieldtype": "Currency",
+   "label": "Outstanding",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_order_links",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "no_copy": 1,
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "description": "The order this one was split off from. Siblings settle independently, each to its own Sales Invoice.",
+   "fieldname": "split_from",
+   "fieldtype": "Link",
+   "label": "Split From",
+   "no_copy": 1,
+   "options": "RMS Order",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "description": "Set when a guest's scanned order was accepted onto this table's existing bill instead of becoming a second one.",
+   "fieldname": "merged_into",
+   "fieldtype": "Link",
+   "label": "Merged Into",
+   "no_copy": 1,
+   "options": "RMS Order",
+   "read_only": 1
+  },
+  {
+   "description": "When a member of staff accepted or turned down this scanned order. Empty on an order that was never gated \u2014 the outlet was set to fire QR orders straight to the kitchen.",
+   "fieldname": "qr_decided_at",
+   "fieldtype": "Datetime",
+   "label": "QR Decided At",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "Who accepted or turned it down.",
+   "fieldname": "qr_decided_by",
+   "fieldtype": "Link",
+   "label": "QR Decided By",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "description": "Client-supplied key so a replayed offline order cannot create a duplicate.",
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Idempotency Key",
+   "no_copy": 1,
+   "print_hide": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "cb_order_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "RMS Order",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Gratuity taken with payment. Not revenue: it is held as a liability and paid out through an RMS Tip Pool.",
+   "fieldname": "tip_amount",
+   "fieldtype": "Currency",
+   "label": "Tip"
+  },
+  {
+   "fieldname": "loyalty_program",
+   "fieldtype": "Link",
+   "label": "Loyalty Program",
+   "options": "Loyalty Program",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "description": "Copied from the customer at settlement. ERPNext posts the point entries."
+  },
+  {
+   "fieldname": "loyalty_points_redeemed",
+   "fieldtype": "Int",
+   "label": "Loyalty Points Redeemed",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "loyalty_amount",
+   "fieldtype": "Currency",
+   "label": "Loyalty Amount",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "description": "Value of redeemed points. Behaves as a tender: it reduces what the guest hands over, not the revenue."
+  }
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-08-08 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "RMS",
+ "name": "RMS Order",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Cashier",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Waiter",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "RMS Kitchen Staff",
+   "share": 1
+  }
+ ],
+ "search_fields": "outlet,dining_table,status,customer",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

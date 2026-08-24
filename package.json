@@ -1,0 +1,15 @@
+{
+  "name": "rms",
+  "private": true,
+  "description": "Frontend dependencies for RMS Desk pages. React is bundled by Frappe's own esbuild (it picks up *.bundle.jsx from public/), and Tailwind is compiled ahead of time into a committed stylesheet — a POS on a restaurant LAN must not depend on a CDN or a browser-side JIT compiler to render prices.",
+  "scripts": {
+    "tailwind": "tailwindcss -i ./rms/public/css/tailwind.src.css -o ./rms/public/css/rms_tailwind.css --minify"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
