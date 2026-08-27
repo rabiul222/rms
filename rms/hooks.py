@@ -1,5 +1,5 @@
 app_name = "rms"
-app_title = "Restaurant Management for ERPNext"
+app_title = "Restaurant Management System"
 app_publisher = "MD. Rabiul Islam"
 app_description = "Restaurant management for ERPNext: POS with offline-resilient billing, floor plan, kitchen display, recipe stock depletion and QR table ordering."
 app_email = "rabiul737@gmail.com"
