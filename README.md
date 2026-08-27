@@ -1,10 +1,38 @@
-### RMS
+<p align="center">
+  <img src="rms/public/images/logo.png" width="120" alt="RMS logo">
+</p>
 
-Restaurant Management System for [Frappe](https://frappeframework.com) v16 — POS with
-session handling, floor plan, kitchen display, recipe-driven stock depletion, reservations,
-shifts with tip pooling, guest loyalty, thermal printing and QR table ordering. Every sale
-posts through ERPNext as a `Sales Invoice`, and every recipe depletes stock as a
-`Stock Entry`; RMS never writes money or stock directly.
+# Restaurant Management for ERPNext
+
+**RMS** is restaurant management for ERPNext: POS with offline-resilient billing, floor
+plan, kitchen display, recipe stock depletion and QR table ordering. Every sale posts
+through ERPNext as a `Sales Invoice`, and every recipe depletes stock as a `Stock Entry`;
+RMS never writes money or stock directly, so the shift you closed at midnight is already
+the revenue and food cost you report on in the morning.
+
+📖 **[Documentation](https://rabiul222.github.io/rms/)** ·
+[Product overview](https://rabiul222.github.io/rms/#overview) ·
+[User guide](https://rabiul222.github.io/rms/#guide)
+
+### ✨ Key Features
+
+- **🎯 Point of sale**: Shift sessions, split bills, mixed tenders and per-item modifiers.
+  A page already open keeps trading through a network outage and replays on reconnect,
+  with idempotency keys so a double sync cannot double-charge.
+- **💾 Recipe-driven stock**: Cost a dish once in `RMS Recipe`; every sale depletes its
+  ingredients as a `Stock Entry`, so food cost and inventory follow trade.
+- **🪑 Floor plan**: Draw areas and tables, then seat, transfer and merge from a live board.
+- **🔥 Kitchen display**: Route items to stations by item group and track each ticket from
+  fired to served.
+- **📅 Reservations and waitlist**: Book against the floor plan and manage walk-ins when the
+  room is full.
+- **💰 Shifts, tips and loyalty**: Open and close tills, reconcile payments per session,
+  distribute a tip pool, and accrue returning guests against their spend.
+- **📱 QR table ordering**: A per-table public page scoped to the item groups the outlet
+  chooses to publish.
+- **🖨 Thermal printing**: 80mm receipt and kitchen-ticket layouts per station.
+- **📊 Eight reports**: Daily sales, menu engineering, stock variance, reorder suggestions,
+  void and discount audit, active orders, kitchen display and QR orders.
 
 ### Requirements
 
@@ -30,13 +58,24 @@ bench --site $YOUR_SITE install-app rms
 Then run ERPNext's setup wizard to create your Company, or RMS will have no company,
 warehouse, fiscal year or price list to post against.
 
-### Commissioning a restaurant
+### 🛠 Usage
 
-**[docs/OPERATIONS.md](docs/OPERATIONS.md) takes you from a fresh install to taking
-orders** — company setup, the outlet, the menu and recipes, the floor plan, kitchen
-routing, an on-site checklist for printers, cash drawer, QR cards and staff roles, then
-daily open/close, backup and restore, and a symptom-to-cause table for when something
-breaks. Written for an operator, not a developer.
+Everything below lives under the **RMS** workspace in the Desk sidebar.
+
+1. **Create the outlet** — `RMS Restaurant Outlet` is the root record. Set Company,
+   Warehouse and Currency, then the till defaults (Default Customer, POS Profile, Selling
+   Price List, Default Mode of Payment) and the service charge, tip payable and cash
+   variance accounts.
+2. **Build the menu** — RMS sells ERPNext `Item` records grouped by `Item Group` and priced
+   by `Item Price`. Cost the cooked ones with `RMS Recipe`.
+3. **Lay out the floor** — an `RMS Floor Area` per room, an `RMS Dining Table` per table.
+4. **Route the kitchen** — an `RMS KDS Station` per screen, listing the item groups it
+   cooks. Mark one station as the fallback so unmatched items still reach somebody.
+5. **Open the till** — open the **POS** page, pick the outlet, start a shift and trade.
+
+The **[user guide](https://rabiul222.github.io/rms/#guide)** covers each of these in full,
+plus daily open/close, the reports and a symptom-to-cause troubleshooting table. Written
+for an operator, not a developer.
 
 Want to see it running first? There is a demo restaurant — two outlets, a photographed
 menu, costed recipes, a laid-out floor and a fortnight of trade:
@@ -89,6 +128,13 @@ This app can use GitHub Actions for CI. The following workflows are configured:
 - CI: Installs this app and runs unit tests on every push to `main` and on every pull request.
 - Linters: Runs [Frappe Semgrep Rules](https://github.com/frappe/semgrep-rules) and [pip-audit](https://pypi.org/project/pip-audit/) on every pull request.
 
+
+### 🛡 Support
+
+- 🌟 Star the repository if you find it useful.
+- 🐞 Open an [Issue](https://github.com/rabiul222/rms/issues) on GitHub.
+- 🏢 Contact **MD. Rabiul Islam** at [rabiul737@gmail.com](mailto:rabiul737@gmail.com) for
+  professional support.
 
 ### License
 

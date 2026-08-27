@@ -1,0 +1,14 @@
+{
+  "name": "rms-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node pos_flow.mjs",
+    "test:ci": "RMS_HEADLESS=1 node pos_flow.mjs",
+    "qa": "node qa_sweep.mjs",
+    "qa:ci": "RMS_HEADLESS=1 node qa_sweep.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.56.0"
+  }
+}

@@ -56,7 +56,6 @@ jspm_packages/
 .local_tools/
 DEVELOPMENT_NOTES.md
 .ruff_cache/
-docs/
 
 # Frontend deps for the React floor plan; the compiled bundle ships via sites/assets.
 node_modules
@@ -65,4 +64,9 @@ node_modules
 # recorder in rms/tests/browser/manual/. The manual page degrades to text
 # without them, so a deployment that wants video has to re-record on site.
 rms/public/manual/
-rms/tests
+
+# rms/tests is NOT ignored: ci.yml runs `bench run-tests --app rms`, seeds through
+# rms.tests.seed_demo and drives the Playwright suite out of rms/tests/browser, and
+# rms.setup.demo_data imports rms.tests.fixtures. Ignoring it left CI with nothing to
+# run. Its heavy artefacts (node_modules, shots/, *.log, qa-report.json) are excluded
+# by rms/tests/browser/.gitignore instead.

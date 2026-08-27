@@ -1,0 +1,12 @@
+{
+	"recorded": "2026-08-07T18:25:31.324Z",
+	"total": 1,
+	"results": [
+		{
+			"id": "close-shift",
+			"section": "shift",
+			"ok": true,
+			"seconds": 30.3
+		}
+	]
+}

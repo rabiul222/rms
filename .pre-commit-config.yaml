@@ -42,7 +42,8 @@ repos:
                 .*node_modules.*|
                 .*boilerplate.*|
                 rms/templates/includes/.*|
-                rms/public/js/lib/.*
+                rms/public/js/lib/.*|
+                rms/tests/browser/.*
             )$
 
 
@@ -63,7 +64,18 @@ repos:
                 rms/public/js/lib/.*
             )$
 
+  - repo: local
+    hooks:
+      - id: semgrep
+        name: semgrep
+        entry: bash -c 'export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python && semgrep --config=https://github.com/frappe/semgrep-rules --config r/python.lang.correctness "$@"' --
+        language: system
+        types: [python]
+
 ci:
     autoupdate_schedule: weekly
-    skip: []
+    # `language: system` means the hook runs whatever `semgrep` is already on PATH.
+    # pre-commit.ci installs nothing extra, so the hook would die there with
+    # "semgrep: command not found". linter.yml installs it and runs it for real.
+    skip: [semgrep]
     submodules: false

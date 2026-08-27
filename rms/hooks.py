@@ -1,9 +1,17 @@
 app_name = "rms"
-app_title = "RMS"
-app_publisher = "rabiul737@gmail.com"
-app_description = "RMS"
+app_title = "Restaurant Management for ERPNext"
+app_publisher = "MD. Rabiul Islam"
+app_description = "Restaurant management for ERPNext: POS with offline-resilient billing, floor plan, kitchen display, recipe stock depletion and QR table ordering."
 app_email = "rabiul737@gmail.com"
 app_license = "mit"
+#: Square mark shown on the Marketplace profile and in the Frappe app switcher.
+#: Resolves to rms/public/images/logo.png in this repo — the file has to ship, or the
+#: listing renders a broken image.
+app_logo_url = "/assets/rms/images/logo.png"
+
+#: Single source of truth is rms/__init__.py; re-exported so Frappe and the Marketplace
+#: read the same number the release tag was cut from.
+from . import __version__ as app_version
 
 # Apps
 # ------------------

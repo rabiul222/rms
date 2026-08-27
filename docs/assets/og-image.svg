@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Restaurant Management for ERPNext">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="80" y="200" width="120" height="120" rx="28" fill="#ffffff" opacity="0.15"/>
+  <text x="140" y="280" font-family="system-ui, sans-serif" font-size="56" font-weight="700" fill="#ffffff" text-anchor="middle">R</text>
+  <text x="80" y="400" font-family="system-ui, sans-serif" font-size="64" font-weight="800" fill="#ffffff">Restaurant Management for ERPNext</text>
+  <text x="80" y="460" font-family="system-ui, sans-serif" font-size="28" font-weight="400" fill="#d1fae5">Restaurant management for ERPNext</text>
+  <text x="80" y="560" font-family="system-ui, sans-serif" font-size="22" font-weight="500" fill="#99f6e4">MD. Rabiul Islam</text>
+</svg>

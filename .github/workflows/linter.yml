@@ -23,6 +23,13 @@ jobs:
         with:
           python-version: '3.14'
           cache: pip
+
+      # Must precede pre-commit: .pre-commit-config.yaml declares semgrep as a
+      # `language: system` hook, so it runs whatever is already on PATH. Installing
+      # it after pre-commit/action would fail the hook with "command not found".
+      - name: Install Semgrep
+        run: pip install semgrep
+
       - uses: pre-commit/action@v3.0.0
 
       - name: Download Semgrep rules
@@ -30,7 +37,6 @@ jobs:
 
       - name: Run Semgrep rules
         run: |
-          pip install semgrep
           semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
 
   deps-vulnerable-check:

@@ -1,0 +1,9 @@
+# No trailing slash: during development node_modules is a *symlink* into a scratchpad,
+# and "node_modules/" only matches real directories, so the link itself gets committed.
+node_modules
+shots/
+package-lock.json
+
+# Run artifacts from qa_sweep.mjs — regenerated every run, never reviewed as source.
+qa-report.json
+*.log
