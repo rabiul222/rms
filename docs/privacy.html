@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy — Restaurant Management for ERPNext</title>
+  <title>Privacy Policy — Restaurant Management System</title>
   <meta name="description" content="Privacy policy for RMS, a self-hosted restaurant management app for Frappe and ERPNext. The publisher collects no data." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://rabiul222.github.io/rms/privacy.html" />
@@ -38,7 +38,7 @@
     <header class="mast">
       <img src="assets/icon-192.png" alt="" />
       <div>
-        <div class="t">Restaurant Management for ERPNext</div>
+        <div class="t">Restaurant Management System</div>
         <div class="s">by MD. Rabiul Islam</div>
       </div>
     </header>
@@ -76,12 +76,9 @@
       <p>When a point-of-sale terminal loses network connectivity, orders taken on an already-open page are queued in that browser's local storage on that device, and are sent to your own site when connectivity returns. This data never leaves the device except to reach your own server. Clearing the browser's site data discards anything not yet synchronised.</p>
 
       <h2>5. Third-party requests</h2>
-      <p>The App's operational screens — point of sale, floor plan, kitchen display, and the guest QR ordering page — load their assets from your own site and make no third-party requests.</p>
-      <p>Two components are exceptions, and neither is part of normal restaurant operation:</p>
-      <ul>
-        <li>An unlinked <strong>design prototype page</strong> included in the package loads styling and script libraries from public CDNs (jsDelivr/unpkg, Google Fonts, Tailwind). It is not linked from the product and is not used in service. Visiting it would disclose the visitor's IP address to those providers.</li>
-        <li>A <strong>demo image script</strong>, run manually by an administrator to populate sample data, fetches openly-licensed dish photographs from Wikimedia Commons. It never runs on its own.</li>
-      </ul>
+      <p><strong>The App makes no third-party requests.</strong> Every screen — point of sale, floor plan, kitchen display, and the guest QR ordering page — loads its stylesheets, fonts and scripts from your own site. Nothing is fetched from a CDN, an analytics provider or any other external service, so no visitor's IP address is disclosed to a third party by using the App.</p>
+      <p>This is deliberate rather than incidental: a point-of-sale terminal runs on a restaurant LAN and has to keep rendering when the uplink drops, so assets that could fail mid-service are compiled into the App instead of loaded remotely.</p>
+      <p>One component is an exception, and it is not part of restaurant operation: a <strong>demo image script</strong>, run manually by an administrator to populate sample data, fetches openly-licensed dish photographs from Wikimedia Commons. It never runs on its own and is not involved in taking orders or payment.</p>
 
       <h2>6. This documentation website</h2>
       <p>This site is hosted on <strong>GitHub Pages</strong>. It sets no cookies and runs no analytics. GitHub may log requests, including IP addresses, as described in <a href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement" rel="noopener noreferrer">GitHub's Privacy Statement</a>. The site loads a Markdown rendering library from the jsDelivr CDN, which necessarily receives the request.</p>

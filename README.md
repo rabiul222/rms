@@ -2,7 +2,7 @@
   <img src="rms/public/images/logo.png" width="120" alt="RMS logo">
 </p>
 
-# Restaurant Management for ERPNext
+# Restaurant Management System
 
 **RMS** is restaurant management for ERPNext: POS with offline-resilient billing, floor
 plan, kitchen display, recipe stock depletion and QR table ordering. Every sale posts

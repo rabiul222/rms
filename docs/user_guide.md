@@ -1,4 +1,4 @@
-# Restaurant Management for ERPNext — User Guide
+# Restaurant Management System — User Guide
 
 > This guide assumes the app is already installed on your site. On Frappe Cloud,
 > installation is handled for you — but ERPNext must be on the site first, and you must

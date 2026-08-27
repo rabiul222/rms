@@ -1,7 +1,9 @@
 /* RMS Desk pages — POS, KDS, Floor Plan.
  *
- * Design system ported from the Mise prototype (rms/www/mise-restaurant-os.html):
- * emerald brand ramp, slate neutrals, three-tier shadows, generous rounding.
+ * Design system ported from the Mise prototype: emerald brand ramp, slate neutrals,
+ * three-tier shadows, generous rounding. The prototype itself is no longer in the
+ * package — it was a design mock that shipped as a public route and pulled Tailwind,
+ * React and Google Fonts from third-party CDNs, which is what point 1 rules out.
  *
  * Three deliberate deviations from that prototype, each with a reason:
  *

@@ -1,4 +1,4 @@
-# Restaurant Management for ERPNext
+# Restaurant Management System
 
 Most restaurants running ERPNext end up with two sets of books: a till that takes the money
 and a ledger that hears about it later. RMS removes the gap. It gives a restaurant the
