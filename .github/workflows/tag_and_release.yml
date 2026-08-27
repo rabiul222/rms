@@ -6,19 +6,24 @@ on:
       - main
     types:
       - closed
+  # Releases also have to be cuttable from a direct push to main. The pull_request
+  # trigger above never fires in that case, so v1.0.0 shipped with no tag and no
+  # Release until this was added. Run it from Actions → Auto Tag and Release → Run
+  # workflow; it reads the same __init__.py + change_log pair either way.
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   tag-and-release:
-    if: github.event.pull_request.merged == true
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.ref }}
+          ref: ${{ github.event.pull_request.base.ref || github.ref_name }}
           fetch-depth: 0
 
       - name: Set up Python
